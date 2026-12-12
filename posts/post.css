@@ -1,0 +1,20 @@
+:root{--kraft:#efe3c8;--ink:#2a2219;--gold:#d9a441;--red:#d8402c;--mint:#a9dccf;--paper:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kraft);color:var(--ink);font:17px/1.95 "Noto Sans TC","PingFang TC",sans-serif}
+h1,h2,.logo,.kind{font-family:"Huninn","Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.05em}
+a{color:inherit}
+header{max-width:760px;margin:0 auto;padding:20px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:20px;letter-spacing:.12em}
+.logo img{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink)}
+header nav a{font-size:15px;text-decoration:none;margin-left:16px}
+article{max-width:760px;margin:26px auto 0;padding:34px 40px 40px;background:var(--paper);border:2px solid var(--ink);box-shadow:5px 6px 0 rgba(42,34,25,.85)}
+.meta{font-size:14px;opacity:.65}
+.kind{background:var(--mint);padding:0 8px;margin-right:8px;font-size:13px}
+h1{font-size:clamp(26px,4.4vw,36px);line-height:1.4;margin:8px 0 18px}
+h2{font-size:22px;margin:28px 0 6px}
+ol,ul{padding-left:1.4em}
+.box{background:#f7f0e2;border-left:4px solid var(--gold);padding:14px 18px;margin:16px 0;white-space:pre-line}
+.end{margin-top:30px;text-align:right}
+.end img{width:84px;transform:rotate(-10deg)}
+.back{max-width:760px;margin:20px auto 50px;padding:0 20px;display:flex;justify-content:space-between;font-size:15px}
+@media(max-width:600px){article{padding:24px 20px 28px;margin:18px 12px 0}}

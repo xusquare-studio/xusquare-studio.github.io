@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全部文章｜煦序工作室</title>
+<link rel="icon" href="../img/cat/check-cat.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="post.css">
+<style>.list a{display:block;text-decoration:none;padding:14px 0;border-bottom:1px solid rgba(42,34,25,.2)}.list b{font-family:Huninn,sans-serif;font-weight:400;font-size:20px;display:block}.list span{font-size:14px;opacity:.65}</style>
+</head>
+<body>
+<header><a class="logo" href="../"><img src="../img/cat/check-cat.svg" alt="">煦序工作室</a><nav><a href="../">回首頁</a></nav></header>
+<article>
+<h1>全部文章</h1>
+<div class="list" id="list"></div>
+</article>
+<script src="posts.js"></script>
+<script>document.getElementById('list').innerHTML=POSTS.length?'':'<p>第一篇在寫了。</p>';if(POSTS.length)document.getElementById('list').innerHTML=POSTS.map(p=>`<a href="${p.file}"><span>${p.date}・${p.kind}</span><b>${p.title}</b><span>${p.sum}</span></a>`).join('');</script>
+</body>
+</html>

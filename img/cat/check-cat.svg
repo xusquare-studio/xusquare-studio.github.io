@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="1080" height="1080"><defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.35" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.18"/></feComponentTransfer></filter><path id="arcTop" d="M38 100 A62 62 0 0 1 162 100"/></defs>
+<rect width="200" height="200" fill="#efe3c8"/>
+<g filter="url(#rough)">
+ <path d="M38 200 Q46 170 80 162 L100 178 L120 162 Q154 170 162 200 Z" fill="#fffdf8" stroke="#2a2219" stroke-width="3.5"/>
+ <path d="M80 162 L100 178 L90 190 Z M120 162 L100 178 L110 190 Z" fill="#fffdf8" stroke="#2a2219" stroke-width="3.5" stroke-linejoin="round"/>
+ <circle cx="100" cy="194" r="2.5" fill="#d9a441"/>
+ <path d="M46 102 L50 30 L94 66 Z M154 102 L150 30 L106 66 Z" fill="#1d1a17"/>
+ <path d="M56 84 L58 46 L82 66 Z M144 84 L142 46 L118 66 Z" fill="#b97c7c"/>
+ <ellipse cx="100" cy="110" rx="64" ry="54" fill="#1d1a17"/>
+ <ellipse cx="77" cy="106" rx="10" ry="11" fill="#f2c94c"/><ellipse cx="77" cy="106" rx="2.6" ry="9" fill="#111"/>
+ <circle cx="123" cy="106" r="17" fill="#fffdf8"/>
+ <path d="M114 106 L121 114 L134 96" fill="none" stroke="#d8402c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="77" cy="106" r="19" fill="none" stroke="#d9a441" stroke-width="5"/><circle cx="123" cy="106" r="19" fill="none" stroke="#d9a441" stroke-width="5"/>
+ <path d="M96 104 Q100 99 104 104" fill="none" stroke="#d9a441" stroke-width="4"/>
+ <path d="M58 104 L40 101 M142 104 L160 101" stroke="#d9a441" stroke-width="4"/>
+ <path d="M95 132 L105 132 L100 139 Z" fill="#d98c8c"/>
+ <path d="M64 136 L44 134 M64 142 L46 146 M136 136 L156 134 M136 142 L154 146" stroke="#8a7f72" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<rect width="200" height="200" filter="url(#grain)"/>
+</svg>

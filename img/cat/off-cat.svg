@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="1080" height="1080"><defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="4"/></filter><filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.35" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.18"/></feComponentTransfer></filter><path id="arcTop" d="M38 100 A62 62 0 0 1 162 100"/></defs>
+    <rect width="200" height="200" fill="#a9dccf"/>
+    <circle cx="150" cy="50" r="18" fill="#E8963C" opacity=".9" filter="url(#rough)"/>
+    <g filter="url(#rough)">
+     <rect x="38" y="146" width="128" height="16" fill="#fffdf8" stroke="#2a2219" stroke-width="3" transform="rotate(2 100 154)"/>
+     <rect x="34" y="132" width="128" height="16" fill="#fffdf8" stroke="#2a2219" stroke-width="3" transform="rotate(-2 100 140)"/>
+     <rect x="40" y="118" width="124" height="16" fill="#f2b632" stroke="#2a2219" stroke-width="3"/>
+     <path d="M150 118 Q176 110 164 92 Q158 84 152 92" fill="none" stroke="#1d1a17" stroke-width="9" stroke-linecap="round"/>
+     <ellipse cx="112" cy="106" rx="44" ry="20" fill="#1d1a17"/>
+     <path d="M48 92 L50 58 L74 76 Z M96 92 L94 58 L72 74 Z" fill="#1d1a17"/>
+     <ellipse cx="72" cy="100" rx="32" ry="24" fill="#1d1a17"/>
+     <path d="M58 102 Q63 106 68 102 M78 102 Q83 106 88 102" fill="none" stroke="#f2c94c" stroke-width="3" stroke-linecap="round"/>
+     <g fill="none" stroke="#d9a441" stroke-width="4"><circle cx="62" cy="80" r="9"/><circle cx="84" cy="80" r="9"/><path d="M71 79 L75 79"/></g>
+    </g>
+    <text x="126" y="72" font-size="16" fill="#2a2219" font-family="LXGW WenKai TC,PingFang TC,serif">z</text><text x="136" y="60" font-size="12" fill="#2a2219">z</text>
+    <rect width="200" height="200" filter="url(#grain)"/>
+   </svg>
