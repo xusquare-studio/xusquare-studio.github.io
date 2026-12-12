@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>報表自動彙整｜煦序工作室</title>
+<meta name="description" content="匯入明細資料，自動彙整為可列印的月報。支援多檔合併、民國日期、銀行與 POS 匯出檔。資料僅在瀏覽器中處理。">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<script src="core.js"></script><script src="ui.js"></script>
+<style>
+body{margin:0;background:#e9dfc8;color:#2a2219;font:14px/1.7 "Noto Sans TC","PingFang TC",sans-serif}
+.w{max-width:1000px;margin:0 auto;padding:22px 18px 60px}
+h1{font-family:Huninn,sans-serif;font-weight:400;font-size:26px;margin:0;letter-spacing:.06em}
+h3{font-family:Huninn,sans-serif;font-weight:400;font-size:17px;margin:0 0 8px}
+.lead{margin:0 0 14px;color:#5b5145}
+textarea{width:100%;height:130px;font:12px/1.5 ui-monospace,Menlo,monospace;border:1.5px solid #2a2219;border-radius:6px;padding:8px;box-sizing:border-box}
+button,label.btn{font:inherit;font-size:13px;cursor:pointer;border:1.5px solid #2a2219;border-radius:6px;background:#fff;padding:3px 12px;color:#2a2219;line-height:1.6}
+button.dark{background:#2a2219;color:#fffdf8}button.link{border:0;background:none;text-decoration:underline;padding:0 4px;color:#6b6052}
+.head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:10px}.head span{color:#6b6052;font-size:13px}
+.ctl{background:#fffdf8;border:1.5px solid #2a2219;border-radius:8px;padding:8px 12px;margin-bottom:16px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0}.row+.row{border-top:1px solid #eee3cc}
+.row label{font-size:13px;color:#6b6052}.row select{font:inherit;font-size:13px;padding:3px 6px;border:1.5px solid #2a2219;border-radius:6px;background:#fff;color:#2a2219}
+.sp{flex:1}.lbl{font-size:13px;font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;background:#f3ecdd;border-radius:999px;padding:2px 4px 2px 10px}
+.chip button{border:0;background:none;padding:0 6px;font-size:13px;color:#8a7d68}
+.panel{border-top:1px solid #eee3cc;padding:10px 0 4px}
+body.over::after{content:"放開即可加入檔案";position:fixed;inset:10px;border:3px dashed #2a2219;border-radius:12px;background:rgba(255,253,248,.85);display:grid;place-items:center;font:20px Huninn,sans-serif;z-index:9}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px;gap:10px;flex-wrap:wrap}
+.paper{background:#fff;width:100%;max-width:794px;margin:0 auto;padding:56px 64px;box-sizing:border-box;box-shadow:0 6px 24px rgba(42,34,25,.25);font-family:"Noto Serif TC",serif}
+.paper [contenteditable]{outline:none;border-radius:3px}.paper [contenteditable]:hover{background:#fbf3df}
+.doc-title{text-align:center;font-size:24px;font-weight:700;letter-spacing:.2em;margin:0}
+.doc-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin:14px 0 18px;padding-bottom:8px;border-bottom:2px solid #2a2219}
+.paper h4{font-family:"Noto Serif TC",serif;font-weight:700;font-size:16px;margin:20px 0 6px;letter-spacing:0}
+.paper ol{margin:0;padding-left:1.6em}.paper li.flag{color:#b3341f}
+.paper table{font-family:"Noto Sans TC",sans-serif}.paper th,.paper td{border:1px solid #2a2219;padding:4px 8px}.paper th{background:#f3ecdd;color:#2a2219}
+.paper .kpis{display:none}
+.tail{break-inside:avoid;page-break-inside:avoid}.sign{display:grid;grid-template-columns:repeat(3,1fr);margin-top:40px;font-size:14px;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.sign div{padding-top:36px;border-top:1px solid #2a2219;margin:0 14px}
+.remark{min-height:60px;border:1px dashed #b8aa88;padding:6px 10px;font-size:14px}
+.empty{color:#6b6052;text-align:center;padding:60px 0;font-family:"Noto Sans TC",sans-serif}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a2219;color:#fffdf8;padding:6px 16px;border-radius:6px;opacity:0;transition:.3s}.toast.on{opacity:1}
+@media screen and (max-width:760px){.sp{display:none}.paper{padding:28px 20px}.doc-meta{flex-direction:column;gap:0}}
+@media print{@page{size:A4;margin:12mm 14mm}.paper{font-size:13px;line-height:1.55}.paper h4{margin:12px 0 4px;break-after:avoid}.doc-meta{margin:8px 0 10px}.paper section svg{width:72%}.paper td,.paper th{padding:2px 8px;font-size:12px;line-height:1.5}.remark{min-height:36px}.sign{margin-top:22px}.sign div{padding-top:28px}.paper table,.paper ol{break-inside:avoid}.paper{box-shadow:none;padding:0;max-width:none}.paper [contenteditable]:hover{background:none}.remark{border-color:#2a2219}}
+</style>
+<script>document.write('<style>'+MR.baseCSS+'</style>')</script>
+</head>
+<body>
+<div class="w">
+ <div class="noprint">
+  <div class="head"><a href="../../" style="font-size:13px;color:#6b6052;text-decoration:none;width:100%">← 煦序工作室</a><h1 id="appName">報表自動彙整</h1><span>匯入明細，自動彙整成可列印的月報。資料只在瀏覽器處理，不會上傳。</span></div>
+  <div class="ctl">
+   <div class="row">
+    <label>範本 <select id="tplSel">
+      <option value="community">社區財務月報</option><option value="stores">門市營收月報</option>
+      <option value="office">經費執行月報</option><option value="custom">自訂月報</option></select></label>
+    <label>期間 <select class="month" id="month"></select></label>
+    <span class="sp"></span>
+    <button id="copy">複製到 Excel</button><button class="dark" onclick="print()">列印／存成 PDF</button>
+   </div>
+   <div class="row">
+    <b class="lbl">資料</b><span id="src" class="chips"></span>
+    <span class="sp"></span>
+    <label class="btn">＋ 加入檔案<input type="file" id="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls" hidden></label>
+    <button id="pasteBtn">貼上表格</button><button id="mapBtn">欄位設定</button>
+   </div>
+   <p class="msg" id="msg"></p>
+   <div id="pastePanel" class="panel" hidden><textarea id="txt" placeholder="從 Excel、Google 試算表複製含標題列的表格，貼在這裡"></textarea>
+     <div style="text-align:right;margin-top:6px"><button class="dark" id="addPaste">加入</button></div></div>
+   <div id="mapWrap" class="panel" hidden><div id="map"></div><p class="msg" id="mem"></p></div>
+  </div>
+ </div>
+ <div class="paper" id="paper"><p class="empty">選擇範本或匯入資料後，月報會出現在這裡。</p></div>
+ <p class="lead noprint" style="text-align:center;margin-top:12px;font-size:12px">標題、單位、摘要、說明與簽核職稱可直接點選修改；設定會記在這台電腦，下次匯入相同格式時自動套用。</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+let sources=[],P=null,role=null,R=null,tpl={key:'custom',title:'月報',unit:'單位名稱'};
+const signs=()=>{try{return JSON.parse(localStorage.getItem('mr-sign:'+tpl.key))||['製表','覆核','主管'];}catch(e){return ['製表','覆核','主管'];}};
+const toast=t=>{const x=$('toast');x.textContent=t;x.classList.add('on');setTimeout(()=>x.classList.remove('on'),1800);};
+const sig=()=>'mr-set:'+tpl.key+':'+[...P.headers].sort().join('|');
+
+/* ---- 記住設定 ---- */
+function saveSet(){if(!P||!role)return;const byName={};Object.keys(role).forEach(k=>byName[k]=role[k]>=0?P.headers[role[k]]:null);
+  try{localStorage.setItem(sig(),JSON.stringify({role:byName,title:tpl.title,unit:tpl.unit,at:Date.now()}));}catch(e){}}
+function loadSet(){try{const v=JSON.parse(localStorage.getItem(sig())||'null');if(!v)return false;
+  Object.keys(role).forEach(k=>{const i=v.role[k]==null?-1:P.headers.indexOf(v.role[k]);role[k]=i;});
+  tpl.title=v.title||tpl.title;tpl.unit=v.unit||tpl.unit;const d=new Date(v.at);
+  $('mem').innerHTML=`已套用 ${d.getMonth()+1}/${d.getDate()} 儲存的設定。<button class="link" id="clr">清除設定</button>`;
+  $('clr').onclick=()=>{localStorage.removeItem(sig());$('mem').textContent='已清除，改用自動判斷。';role=MR.detect(P.headers,P.rows);$('map').innerHTML=MR.mappingHTML(P.headers,role);months();render();};
+  return true;}catch(e){return false;}}
+
+/* ---- 讀檔 ---- */
+function decode(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){return new TextDecoder('big5').decode(buf);}}
+let xlsxReady=null;
+function needXLSX(){return xlsxReady||(xlsxReady=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel 讀取元件載入失敗，請改存成 CSV 再匯入。'));document.head.appendChild(s);}));}
+async function readFile(f){const name=f.name.replace(/\.[^.]+$/,''),buf=await f.arrayBuffer();
+  if(/\.xlsx?$/i.test(f.name)){await needXLSX();const wb=XLSX.read(buf,{type:'array',cellDates:true});
+    return wb.SheetNames.map(sn=>{const raw=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''});const t=MR.table(raw);
+      return {name:wb.SheetNames.length>1?`${name}・${sn}`:name,...t};}).filter(s=>s.rows.length);}
+  const t=MR.table(MR.rowsFromText(decode(buf)));return t.rows.length?[{name,...t}]:[];}
+async function addFiles(files){$('msg').className='msg';$('msg').textContent='讀取中…';let added=0;
+  sources=sources.filter(s=>!s.sample);
+  for(const f of files){try{const list=await readFile(f);list.forEach(s=>sources.push(s));added+=list.length;
+      if(!list.length)throw new Error(`「${f.name}」沒有讀到資料列。`);}
+    catch(e){$('msg').className='msg err';$('msg').textContent=e.message;}}
+  if(added)refresh();}
+$('file').onchange=e=>{addFiles([...e.target.files]);e.target.value='';};
+let dragN=0;addEventListener('dragenter',e=>{e.preventDefault();dragN++;document.body.classList.add('over');});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('over');}});
+addEventListener('drop',e=>{e.preventDefault();dragN=0;document.body.classList.remove('over');if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files]);});
+$('pasteBtn').onclick=()=>{$('pastePanel').hidden=!$('pastePanel').hidden;if(!$('pastePanel').hidden)$('txt').focus();};
+$('mapBtn').onclick=()=>{$('mapWrap').hidden=!$('mapWrap').hidden;};
+$('addPaste').onclick=()=>{const t=MR.parse($('txt').value);if(!t.rows.length){$('msg').className='msg err';$('msg').textContent='沒有讀到資料列，請確認有包含標題列。';return;}
+  sources=sources.filter(s=>!s.sample);sources.push({name:'貼上的資料 '+(sources.length+1),...t});$('txt').value='';$('pastePanel').hidden=true;refresh();};
+
+/* ---- 合併、欄位、月報 ---- */
+function refresh(){
+  $('src').innerHTML=sources.length?sources.map((s,i)=>`<span class="chip">${MR.esc(s.name)}・${s.rows.length} 筆<button data-rm="${i}" title="移除">×</button></span>`).join(''):'<span class="msg" style="margin:0">尚未加入，可拖曳檔案到頁面上</span>';
+  $('src').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{sources.splice(+b.dataset.rm,1);refresh();});
+  P=MR.merge(sources);
+  if(!P.rows.length){$('msg').textContent='';$('month').innerHTML='';R=null;$('paper').innerHTML='<p class="empty">選擇範本或匯入資料後，月報會出現在這裡。</p>';return;}
+  $('msg').className='msg ok';$('msg').textContent=sources.length>1?`已合併 ${sources.length} 個來源，共 ${P.rows.length} 筆`+(P.aligned?'（欄位名稱不同處已依名稱對齊）':'')+'。':'';
+  role=MR.detect(P.headers,P.rows);$('mem').textContent='';loadSet();
+  $('map').innerHTML=MR.mappingHTML(P.headers,role);if(role.date<0)$('mapWrap').hidden=false;months();render();}
+function months(){const ms=role.date>=0?MR.months(P.rows,role):[];$('month').innerHTML=MR.monthOptions(ms,ms[ms.length-1]);}
+function render(){if(!P||!P.rows.length)return;
+  if(role.date<0){$('paper').innerHTML='<p class="empty">請在「欄位用途」指定日期欄。</p>';return;}
+  if(!$('month').value){$('paper').innerHTML='<p class="empty">日期欄沒有可辨識的日期。</p>';return;}
+  R=MR.build(P,role,$('month').value);const today=new Date();
+  let body=MR.reportHTML(R,{noDaily:true}).replace(/<section class="sum">[\s\S]*?<\/section>/,'');
+  let n=0;const num='二三四五六七八';body=body.replace(/<h4>/g,()=>`<h4>${num[n++]}、`);
+  $('paper').innerHTML=`<p class="doc-title" contenteditable id="dTitle">${MR.esc(tpl.title)}</p>
+   <div class="doc-meta"><span contenteditable id="dUnit">${MR.esc(tpl.unit)}</span><span>期間：${R.y} 年 ${R.m} 月</span><span>製表日期：${today.getFullYear()-1911}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}</span></div>
+   <h4>一、摘要</h4><ol contenteditable>${R.summary.map(s=>`<li${/請確認/.test(s)?' class="flag"':''}>${MR.esc(s)}</li>`).join('')}</ol>
+   ${body}<div class="tail"><h4>${num[n]}、說明</h4><div class="remark" contenteditable></div>
+   <div class="sign" id="sign">${signs().map((t,i)=>`<div contenteditable data-i="${i}">${MR.esc(t)}</div>`).join('')}</div></div>`;
+  $('sign').oninput=e=>{const a=signs();a[e.target.dataset.i]=e.target.textContent.trim();try{localStorage.setItem('mr-sign:'+tpl.key,JSON.stringify(a));}catch(x){}};
+  $('dTitle').oninput=e=>{tpl.title=e.target.textContent.trim();saveSet();};$('dUnit').oninput=e=>{tpl.unit=e.target.textContent.trim();saveSet();};
+  saveSet();}
+$('map').onchange=()=>{MR.readMapping($('map'),role);months();render();};
+$('month').onchange=render;
+$('copy').onclick=async()=>{if(!R)return;await MR.copy(MR.toTSV(R));toast('已複製，可直接貼到 Excel');};
+
+/* ---- 範本 ---- */
+function choose(key){$('tplSel').value=key;
+  const s=MR.samples[key];tpl={key,title:s?s.title:'月報',unit:s?s.unit:'單位名稱'};
+  sources=s?[{name:'範例資料（'+s.name+'）',sample:true,...MR.parse(MR.toText(s.rows))}]:[];refresh();}
+$('tplSel').onchange=e=>choose(e.target.value);
+choose('community');
+</script>
+</body>
+</html>
