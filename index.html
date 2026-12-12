@@ -46,7 +46,7 @@ nav a:hover{border-color:var(--gold)}
 .wk ul{margin:0 0 14px;padding-left:1.2em;font-size:15px;flex:1}.wk li{margin:1px 0}
 .wk .go{align-self:flex-start;background:var(--ink);color:var(--paper);text-decoration:none;padding:4px 16px;font-size:14px}
 .wk .na{font-size:13px;opacity:.6}
-.wk[hidden]{display:none}
+.wk[hidden]{display:none}.wk-empty{grid-column:1/-1;opacity:.7;margin:0}.wk-empty[hidden]{display:none}
 svg.office{width:100%;height:auto;display:block;user-select:none}
 .drawer{cursor:pointer}
 .drawer .front{transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -56,6 +56,13 @@ svg.office{width:100%;height:auto;display:block;user-select:none}
 .drawer.open .sheet{transform:translateY(-34px)}
 .bell{cursor:pointer}
 
+.service{margin-top:60px;padding-top:26px;border-top:2px solid var(--ink)}
+.service h2{font-size:28px;margin:0 0 4px}.service .lead{margin:0 0 18px;opacity:.8}
+.sv{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.sv div{background:var(--paper);border:2px solid var(--ink);padding:14px 18px}
+.sv h3{font-size:18px;margin:0 0 6px}.sv ul,.sv ol{margin:0;padding-left:1.2em;font-size:15px}.sv li{margin:2px 0}
+.service .go2{margin-top:18px}
+@media(max-width:820px){.sv{grid-template-columns:1fr 1fr}}@media(max-width:520px){.sv{grid-template-columns:1fr}}
 .posts{margin-top:60px;padding-top:26px;border-top:2px solid var(--ink)}
 .posts .top{display:flex;justify-content:space-between;align-items:baseline}
 .posts .top h2{font-size:28px;margin:0}
@@ -88,13 +95,13 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 <body>
 <header><div class="w">
   <a class="logo" href="#"><img src="img/cat/check-cat.svg" alt="">煦序工作室</a>
-  <nav><a href="#works">作品</a><a href="#posts">文章</a><a href="#about">關於</a></nav>
+  <nav><a href="#works">作品</a><a href="#service">客製服務</a><a href="#posts">文章</a><a href="#about">關於</a></nav>
 </div></header>
 
 <div class="top w"><section class="hero">
   <h1>同一件事，<span style="display:inline-block">不想再做第五遍</span></h1>
   <p>把重複性的行政與事務工作，整理成工具與範本。</p>
-  <p class="cta"><a class="btn" href="#works">看作品</a><a class="btn ghost" href="#about">聯絡我</a></p>
+  <p class="cta"><a class="btn" href="#works">看作品</a><a class="btn ghost" href="#service">客製服務</a></p>
 </section>
 
 <div class="scene">
@@ -165,6 +172,18 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
   <div class="grid" id="grid"></div>
 </section>
 
+<section class="w service" id="service">
+  <h2>客製服務</h2>
+  <p class="lead">依你的實際流程，製作專屬工具。</p>
+  <div class="sv">
+    <div><h3>適合對象</h3><ul><li>社區管委會、協會</li><li>門市、餐飲</li><li>工程行、工廠</li><li>學校、公司行政</li></ul></div>
+    <div><h3>可以處理</h3><ul><li>月報、報表彙整</li><li>報價、請款單據</li><li>工時、薪資結算</li><li>庫存、預約紀錄</li></ul></div>
+    <div><h3>合作流程</h3><ol><li>來信說明需求</li><li>確認流程與報價</li><li>試用版確認</li><li>交付與教學</li></ol></div>
+    <div><h3>交付內容</h3><ul><li>客製工具，可離線使用</li><li>操作說明</li><li>一次線上教學</li><li>交付後 30 天免費修正</li></ul></div>
+  </div>
+  <p class="go2"><a class="btn" href="mailto:xusquarestudio@gmail.com?subject=%E5%AE%A2%E8%A3%BD%E6%9C%8D%E5%8B%99%E6%B4%BD%E8%A9%A2">來信洽詢</a></p>
+</section>
+
 <section class="w posts" id="posts">
   <div class="top"><h2>最近寫的</h2><a href="posts/" id="allposts">全部文章</a></div>
   <div id="postlist"></div>
@@ -180,10 +199,9 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 <script src="posts/posts.js"></script>
 <script>
 const items=[
- {k:'估價單',c:0,s:'客人又問：「報價怎麼算的？」',who:'接案者',tag:'免費工具',t:'估價單／請款單',d:['算式自動計算數量', '價目表點選加入', '國字大寫、營業稅', '列印或存成 PDF'],go:'開始使用',url:'tools/quote/index.html',say:'估價單在第一格'},
- {k:'影印成冊',c:3,s:'成果報告要印 5 本，頁碼又亂了',who:'行政',tag:'免費工具・開發中',t:'影印成冊小幫手',d:['多份 PDF 合併送印', '自動排好雙面頁序', '加上頁碼'],say:'這個還在做，快好了'},
- {k:'月報',c:1,s:'每個月都要把收支整理成月報',who:'社區・門市・行政',tag:'免費工具',t:'報表自動彙整',d:['匯入 Excel、CSV 明細', '產出可列印的月報', '上月比較、異常提醒'],go:'開始使用',url:'works/report/index.html',say:'月報交給我'},
- {k:'品況',c:1,s:'點檢表是手寫的，要查都找不到',who:'工廠',tag:'示範作品',t:'品況｜機台品質紀錄',d:['記錄生產數與不良數', '自動計算不良率', '內建範例資料'],go:'試用',url:'works/pinkuang/index.html',say:'紙會不見，手機不會'},
+ {k:'估價單',c:0,s:'客人又問：「報價怎麼算的？」',who:'接案者',tag:'示範作品',t:'估價單／請款單',d:['算式自動計算數量', '價目表點選加入', '國字大寫、營業稅', '列印或存成 PDF'],say:'估價單在第一格'},
+ {k:'月報',c:1,s:'每個月都要把收支整理成月報',who:'社區・門市・行政',tag:'示範作品',t:'報表自動彙整',d:['匯入 Excel、CSV 明細', '產出可列印的月報', '上月比較、異常提醒'],say:'月報交給我'},
+ {k:'品況',c:1,s:'點檢表是手寫的，要查都找不到',who:'工廠',tag:'示範作品',t:'品況｜機台品質紀錄',d:['記錄生產數與不良數', '自動計算不良率', '依機台篩選統計'],say:'紙會不見，手機不會'},
  {k:'工時薪資',c:2,s:'月底對著打卡紙算工時，眼睛好花',who:'工程行',tag:'客戶專案',t:'工時薪資簿｜XX工程行',d:['語音記錄工時', '每半月自動結算薪資', '已導入客戶使用'],say:'這個我算，你去喝水'},
 ];
 const cats=[
@@ -213,10 +231,10 @@ function openCat(c){filter(c);say(cats[c].say);document.getElementById('works').
 const fl=document.getElementById('filters'),gr=document.getElementById('grid');
 fl.innerHTML=`<button data-c="-1" class="on">全部</button>`+cats.map((c,i)=>`<button data-c="${i}">${c.k}</button>`).join('');
 fl.onclick=e=>{const b=e.target.closest('button');if(b)filter(+b.dataset.c);};
-gr.innerHTML=items.map(it=>`<article class="wk" data-c="${it.c}"><span class="meta">${cats[it.c].k}・${it.tag}</span><h3>${it.t}</h3><ul>${it.d.map(x=>`<li>${x}</li>`).join('')}</ul>${it.url?`<a class="go" href="${it.url}">${it.go}</a>`:`<span class="na">${it.tag.includes('開發中')?'開發中':it.tag==='客戶專案'?'客戶專案，不開放試用':'寫法整理中'}</span>`}</article>`).join('')
- +cats.map((c,i)=>items.some(x=>x.c===i)?'':`<article class="wk" data-c="${i}"><span class="meta">${c.k}</span><h3>${c.k}工具</h3><ul><li>規劃中</li></ul></article>`).join('');
+gr.innerHTML=items.map(it=>`<article class="wk" data-c="${it.c}"><span class="meta">${cats[it.c].k}・${it.tag}</span><h3>${it.t}</h3><ul>${it.d.map(x=>`<li>${x}</li>`).join('')}</ul>${it.url?`<a class="go" href="${it.url}">${it.go}</a>`:`<span class="na">${it.tag==='客戶專案'?'客戶專案':'可依需求客製'}</span>`}</article>`).join('')
+ +'<p class="wk-empty" id="wkEmpty" hidden>此分類規劃中，歡迎來信洽詢客製。</p>';
 function filter(c){fl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));
- gr.querySelectorAll('.wk').forEach(w=>w.hidden=c>=0&&+w.dataset.c!==c);openDrawer(c);}
+ gr.querySelectorAll('.wk').forEach(w=>w.hidden=c>=0&&+w.dataset.c!==c);document.getElementById('wkEmpty').hidden=c<0||items.some(x=>x.c===c);openDrawer(c);}
 let bt;function say(s){document.getElementById('say').textContent=s;const b=document.getElementById('bubble');b.setAttribute('opacity',1);clearTimeout(bt);bt=setTimeout(()=>b.setAttribute('opacity',0),2600);
  const t=document.getElementById('tick');t.style.transition='none';t.style.strokeDashoffset=40;requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.transition='stroke-dashoffset .5s';t.style.strokeDashoffset=0}));}
 const lines=['要辦什麼','紙條放櫃台就好','今天也只做一遍','抽屜可以拉開'];let li=0;
