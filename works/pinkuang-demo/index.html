@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品況｜機台品質紀錄｜作品示範｜煦序工作室</title>
+<meta name="description" content="品況｜機台品質紀錄示範：現場用手機記錄生產數與不良數，自動計算不良率，依機台、單日或本週篩選統計。">
+<link rel="icon" href="../../img/cat/check-cat.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--kraft:#efe3c8;--ink:#2a2219;--paper:#fffdf8;--gold:#d9a441;--mint:#a9dccf;--line:#e3d8c0;--muted:#6b6052}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kraft);color:var(--ink);font:15px/1.7 "Noto Sans TC","PingFang TC",sans-serif}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.05em}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 22px}
+.top{padding:18px 0 4px;font-size:13px}.top a{text-decoration:none;opacity:.7}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:10px 0 18px}
+.intro h1{font-size:32px;margin:0}.intro .tag{font-size:12px;background:var(--mint);padding:1px 8px}
+.intro ul{margin:6px 0 0;padding-left:1.2em}.intro li{margin:1px 0}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:7px 20px;border:2px solid var(--ink)}
+
+.hud{position:relative;min-height:60px;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box;z-index:10}
+.hud .no{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:20px Huninn,sans-serif;flex-shrink:0;transition:.3s}
+.hud .ht{flex:1;min-width:0;line-height:1.35}.hud .ht b{font:18px Huninn,sans-serif;display:block}.hud .ht span{font-size:13.5px;color:var(--muted);display:block;transition:opacity .25s}
+.nav{display:flex;gap:7px;align-items:center;pointer-events:auto!important}.nav *{pointer-events:auto!important}
+.nav button{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;padding:0;cursor:pointer}.nav button.on{background:var(--ink);transform:scale(1.25)}
+.nav .pp{width:auto;height:auto;border-radius:4px;font-size:10px;padding:2px 6px;margin-left:6px;letter-spacing:-1px}
+.prog{position:absolute;left:0;bottom:-2px;z-index:2;height:3px;background:var(--gold);width:0}.prog.go{animation:fill var(--dur,6s) linear forwards}
+@keyframes fill{to{width:100%}}
+.canvas{position:relative;overflow:hidden;height:520px}
+.stage{max-width:900px;margin:0 auto;background:#d9cba9;border:2px solid var(--ink);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage *{pointer-events:none}
+.win{position:absolute;background:#fff;border:1.5px solid #2a2219;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:all .45s cubic-bezier(.3,.8,.3,1);overflow:hidden;transform-origin:top left}
+.win .tb{height:26px;background:#f3ecdd;border-bottom:1px solid #d6c9aa;display:flex;align-items:center;gap:5px;padding:0 10px;font-size:11px;color:var(--muted)}
+.win .tb i{width:8px;height:8px;border-radius:50%;background:#d6c9aa;display:inline-block}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.caret::after{content:"";display:inline-block;width:1px;height:13px;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mark{outline:2px solid var(--gold);outline-offset:2px;transition:outline-color .3s}
+.logo{width:16px;height:16px;border-radius:50%;background:var(--gold);border:2px solid #fff;display:inline-block;animation:pop .5s;flex-shrink:0}
+/* 手機 */
+.phone{position:absolute;width:220px;height:456px;background:#1d1a16;border-radius:30px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:all .45s cubic-bezier(.3,.8,.3,1);transform-origin:top left;z-index:4}
+.scr{background:#fbf8f1;border-radius:22px;height:100%;overflow:hidden;position:relative;font-size:12px}
+.notch{position:absolute;left:50%;top:6px;width:60px;height:14px;margin-left:-30px;background:#1d1a16;border-radius:8px;z-index:2}
+.pbar{background:var(--acc,#1d1a16);color:#fff;padding:26px 14px 9px;font:15px Huninn,sans-serif;display:flex;align-items:center;gap:6px;transition:background .4s}
+.pf{padding:10px 14px}
+.pf label{display:block;font-size:10.5px;color:var(--muted);margin:7px 0 2px}
+.pin{border:1.5px solid #cdbf9f;border-radius:7px;height:30px;padding:0 9px;display:flex;align-items:center;justify-content:space-between;background:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.pin.focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chip{border:1.5px solid #cdbf9f;border-radius:14px;padding:0 8px;font-size:11px;background:#fff;transition:.2s}.chip.on{background:var(--acc,#1d1a16);border-color:var(--acc,#1d1a16);color:#fff}
+.extra{animation:pop .45s}
+.live{margin-top:8px;font-size:11px;color:#2f6b52;opacity:0;transition:.3s}.live.on{opacity:1}
+.pbtn{margin-top:10px;background:var(--acc,#1d1a16);color:#fff;text-align:center;border-radius:8px;padding:7px;font-size:13px;transition:.2s}.pbtn.press{transform:scale(.95);opacity:.8}
+.ptoast{position:absolute;left:12px;right:12px;bottom:16px;background:#2f6b52;color:#fff;border-radius:8px;padding:6px 8px;font-size:11px;text-align:center;opacity:0;transform:translateY(8px);transition:.35s}.ptoast.on{opacity:1;transform:none}
+/* 統計視窗 */
+#dash{width:560px;height:460px}
+.db{padding:12px 16px;font-size:12px;--acc:#1d1a16}
+.dh{display:flex;align-items:center;gap:8px;font:16px Huninn,sans-serif;color:var(--acc);border-bottom:2px solid var(--acc);padding-bottom:6px;transition:.4s}
+.dh .lg{background:var(--acc);border-color:var(--paper)}
+.flt{display:flex;gap:14px;align-items:center;margin:9px 0;font-size:11px;color:var(--muted);position:relative}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;margin-left:4px}.seg span{padding:0 10px;color:var(--ink);transition:.2s}.seg span.on{background:var(--acc);color:#fff}
+.dsel{display:inline-block;border:1.5px solid #cdbf9f;border-radius:6px;padding:0 8px;margin-left:4px;color:var(--ink);min-width:86px;background:#fff}
+.dd{position:absolute;left:186px;top:24px;background:#fff;border:1.5px solid var(--ink);border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.15);z-index:3;color:var(--ink);font-size:11.5px;animation:pop .3s}
+.dd div{padding:2px 14px}.dd div.hit{background:#f3ecdd}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi div{border:1.5px solid var(--line);border-top:3px solid var(--acc);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--muted);transition:border-color .4s}
+.kpi b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi b.bad{color:#b0473b}
+.sec{font-size:11px;color:var(--acc);font-weight:700;margin:10px 0 4px}
+.mrow{display:grid;grid-template-columns:52px 1fr 54px;gap:8px;align-items:center;margin:4px 0;transition:opacity .3s}
+.mrow.dim{opacity:.25}
+.mbar{height:12px;background:#f1ebdd;border-radius:3px;position:relative;overflow:hidden}.mbar i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);opacity:.75;transition:width .6s,background .4s}
+.mrow.warn .mbar i{background:#c8322a}.mrow.warn .rt{color:#c8322a;font-weight:700}
+.rt{text-align:right;font-variant-numeric:tabular-nums}
+.line{position:absolute;top:-3px;bottom:-3px;border-left:1.5px dashed #c8322a;animation:pop .4s}
+.recs{border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.rc{display:grid;grid-template-columns:60px 60px 1fr 1fr 64px;padding:3px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rc.th{background:#f3ecdd;color:var(--muted);font-size:10.5px}.rc span:nth-child(n+3){text-align:right}
+.rc.new{animation:hl 1.6s}@keyframes hl{from{background:#fff0c2}}
+.rc.warn .r{color:#c8322a;font-weight:700}
+.swatch{position:absolute;left:24px;top:40px;display:grid;gap:8px;opacity:0;transition:.4s;z-index:5}.swatch.on{opacity:1}
+.swatch .sw{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;transition:.2s}.swatch .sw.on{box-shadow:3px 3px 0 var(--ink);transform:translateX(4px)}
+.swatch i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.cursor{position:absolute;left:300px;top:300px;width:22px;transition:left .42s cubic-bezier(.4,.1,.3,1),top .42s cubic-bezier(.4,.1,.3,1);z-index:9;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3))}
+.cursor.click{animation:clk .3s}@keyframes clk{50%{transform:scale(.8)}}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.cta{margin:40px 0 60px;padding:20px 24px;background:var(--paper);border:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{margin:0;font-size:22px}.cta ul{margin:4px 0 0;padding-left:1.2em;font-size:14px}
+@media(max-width:600px){.hud{flex-wrap:wrap;padding:8px 12px;gap:8px}.hud .ht{flex-basis:calc(100% - 50px)}.nav{width:100%;justify-content:center}.hud .ht b{font-size:16px}.hud .ht span{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <p class="top"><a href="../../index.html#works">← 煦序工作室｜作品</a></p>
+  <div class="intro">
+    <div><span class="tag">報表彙整・示範作品</span><h1>品況｜機台品質紀錄</h1>
+      <ul><li>現場用手機記錄</li><li>不良率自動計算</li><li>依機台篩選統計</li><li>單日、本週一鍵切換</li></ul></div>
+    <a class="btn" href="../../index.html#service">洽詢客製</a>
+  </div>
+
+  <div class="stage" id="stage" aria-label="品況機台品質紀錄操作示範動畫">
+    <div class="hud"><span class="no" id="hn">1</span><div class="ht"><b id="ht"></b><span id="cap"></span></div>
+      <div class="nav" id="nav"><button data-s="0" title="手機記錄"></button><button data-s="1" title="不良率自動計算"></button><button data-s="2" title="依機台篩選"></button><button data-s="3" title="單日／本週統計"></button><button data-s="4" title="客製樣式"></button><button class="pp" id="pp" title="暫停">❚❚</button></div>
+      <i class="prog" id="prog"></i></div>
+    <div class="canvas" id="canvas"><div id="scale" style="position:absolute;left:0;top:0;width:760px;height:520px;transform-origin:top left">
+    <div id="scn" style="position:absolute;left:0;top:0;width:760px;height:520px">
+      <div class="win" id="dash"><div class="tb"><i></i><i></i><i></i>&nbsp;品況｜統計</div><div class="db" id="db"></div></div>
+      <div class="phone" id="ph"><div class="scr" id="scr"></div></div>
+      <div class="swatch" id="sw"><div class="sw" data-o="c1"><i style="background:#1f4e79"></i>專業藍</div><div class="sw" data-o="c2"><i style="background:#2f6b52"></i>沉穩綠</div><div class="sw" data-o="f"><i style="background:repeating-linear-gradient(0deg,#fff 0 3px,#1d1a16 3px 4px)"></i>點檢表欄位</div><div class="sw" data-o="l"><i style="background:#d9a441;border-radius:50%"></i>公司標誌</div><div class="sw" data-o="w"><i style="border:2px dashed #c8322a"></i>警戒線提醒</div></div>
+      <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 2L9 21z" fill="#fff" stroke="#2a2219" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </div>
+    </div>
+    </div>
+  </div>
+  <p class="note">畫面為操作示範，資料皆為範例。實際功能可依產線與點檢表格式客製。</p>
+
+  <div class="cta"><div><h2>想要自己的版本？</h2><ul><li>照現有點檢表設計欄位</li><li>設定機台與警戒標準</li><li>手機、電腦都能用</li></ul></div><a class="btn" href="../../index.html#service">洽詢客製</a></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const num=n=>Math.round(n).toLocaleString('en-US');
+let run=0,paused=false;
+const SP=0.55;const wait=async(ms,id)=>{ms*=SP;let t=0;let last=performance.now();while(t<ms){await sleep(25);if(id!==run)throw 0;const now=performance.now();if(!paused)t+=now-last;last=now;}};
+const cap=t=>$('cap').textContent=t;
+const click=()=>{const c=$('cur');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');};
+const cur=(x,y)=>{$('cur').style.left=x+'px';$('cur').style.top=y+'px';};
+function cursorTo(el,dx=0.7,dy=0.6){const st=$('scn').getBoundingClientRect(),r=el.getBoundingClientRect(),k=st.width/760;
+  cur(((r.left-st.left)+r.width*dx)/k,((r.top-st.top)+r.height*dy)/k);}
+
+/* ---- 資料 ---- */
+const M=['M-01','M-02','M-03'];
+const PREV={'M-01':[4800,68],'M-02':[4120,82],'M-03':[5900,53]}; // 本週前幾天
+const BASE=[{t:'08:30',m:'M-01',p:1200,b:12},{t:'09:10',m:'M-03',p:1500,b:9},{t:'10:05',m:'M-02',p:980,b:28}];
+const NEWR={t:'14:20',m:'M-02',p:1200,b:18};
+let ST,F,recs;
+const reset=()=>{ST={acc:'#1d1a16',logo:false,extra:false,warn:false};F={range:'day',m:'all',dd:false,hit:'',mark:'',fresh:false};recs=BASE.slice();};reset();
+const pct=(b,p,d=1)=>p?(b/p*100).toFixed(d)+'%':'—';
+function stat(m){let p=0,b=0;recs.forEach(r=>{if(m==='all'||r.m===m){p+=r.p;b+=r.b;}});
+  if(F.range==='week')(m==='all'?M:[m]).forEach(x=>{p+=PREV[x][0];b+=PREV[x][1];});return [p,b];}
+function drawDash(){const d=$('db');d.style.setProperty('--acc',ST.acc);
+  const [p,b]=stat(F.m),lim=2;
+  const rows=M.map(m=>{const [mp,mb]=stat(m),r=mb/mp*100;return `<div class="mrow ${F.m!=='all'&&F.m!==m?'dim':''} ${ST.warn&&r>lim?'warn':''}"><b>${m}</b><div class="mbar"><i style="width:${Math.min(r/3.5*100,100)}%"></i>${ST.warn?`<span class="line" style="left:${lim/3.5*100}%"></span>`:''}</div><span class="rt">${r.toFixed(1)}%${ST.warn&&r>lim?' ⚠':''}</span></div>`;}).join('');
+  const list=recs.filter(r=>F.m==='all'||r.m===F.m).slice().reverse();
+  d.innerHTML=`<div class="dh">${ST.logo?'<i class="logo lg"></i>':''}${ST.logo?'範例精密工業｜':''}品質紀錄統計</div>
+  <div class="flt">統計範圍<span class="seg" id="seg"><span class="${F.range==='day'?'on':''}">單日</span><span class="${F.range==='week'?'on':''}" id="wk">本週</span></span>
+   <span style="margin-left:8px">機台<span class="dsel" id="dsel">${F.m==='all'?'全部機台':F.m} ▾</span></span>
+   ${F.dd?`<div class="dd"><div>全部機台</div>${M.map(m=>`<div class="${F.hit===m?'hit':''}" id="dd-${m}">${m}</div>`).join('')}</div>`:''}</div>
+  <div class="kpi ${F.mark==='kpi'?'mark':''}"><div>生產數量<b>${num(p)}</b></div><div>不良數量<b>${num(b)}</b></div><div>不良率<b class="${ST.warn&&b/p*100>lim?'bad':''}">${pct(b,p,2)}</b></div></div>
+  <div class="sec">各機台不良率${F.range==='week'?'（本週）':'（今日）'}</div><div class="${F.mark==='bars'?'mark':''}">${rows}</div>
+  <div class="sec">${F.range==='week'?'今日':'今日'}紀錄</div>
+  <div class="recs"><div class="rc th"><span>時間</span><span>機台</span><span>生產數</span><span>不良數</span><span>不良率</span></div>
+  ${list.map((r,i)=>`<div class="rc ${i===0&&F.fresh?'new':''} ${ST.warn&&r.b/r.p*100>lim?'warn':''}"><span>${r.t}</span><span>${r.m}</span><span>${num(r.p)}</span><span>${num(r.b)}</span><span class="r">${pct(r.b,r.p)}</span></div>`).join('')}</div>`;
+  F.fresh=false;}
+
+/* ---- 手機 ---- */
+let P;const resetP=()=>P={m:'',p:'',b:'',focus:'',live:false,press:false,toast:false,shift:'',why:''};resetP();
+function drawPhone(){const s=$('scr');s.style.setProperty('--acc',ST.acc);
+  const f=k=>`${P.focus===k?'focus':''}`,c=k=>P.focus===k?'caret':'';
+  s.innerHTML=`<div class="notch"></div><div class="pbar">${ST.logo?'<i class="logo"></i>':''}品況</div><div class="pf">
+   ${ST.extra?'':`<label>日期</label><div class="pin">2026/12/12（六）</div>`}
+   <label>機台</label><div class="pin ${f('m')}" id="pm"><span>${P.m||'<span style="color:#aaa">選擇機台</span>'}</span><span>▾</span></div>
+   ${ST.extra?`<div class="extra"><label>班別</label><div class="chips">${['早班','中班','晚班'].map(x=>`<span class="chip ${P.shift===x?'on':''}">${x}</span>`).join('')}</div></div>`:''}
+   <label>生產數</label><div class="pin ${f('p')}" id="pp1"><span class="${c('p')}">${P.p}</span></div>
+   <label>不良數</label><div class="pin ${f('b')}" id="pb1"><span class="${c('b')}">${P.b}</span></div>
+   ${ST.extra?`<div class="extra"><label>不良原因</label><div class="chips">${['毛邊','尺寸','刮傷'].map(x=>`<span class="chip ${P.why===x?'on':''}">${x}</span>`).join('')}</div></div>`:''}
+   <div class="live ${P.live?'on':''}">不良率 ${P.p&&P.b?pct(+P.b,+P.p.replace(/,/g,'')):''}</div>
+   <div class="pbtn ${P.press?'press':''}" id="padd">加入紀錄</div></div>
+   <div class="ptoast ${P.toast?'on':''}">✓ 已加入，統計已更新</div>`;}
+
+/* ---- 版面 ---- */
+function layout(s){const d=$('dash'),p=$('ph');$('sw').classList.remove('on');
+  if(s===0){p.style.cssText='left:110px;top:28px;opacity:1;transform:scale(1)';d.style.cssText='left:380px;top:70px;opacity:.5;transform:scale(.66)';}
+  else if(s<4){p.style.cssText='left:-260px;top:28px;opacity:0;transform:scale(1)';d.style.cssText='left:100px;top:26px;opacity:1;transform:scale(1)';}
+  else{d.style.cssText='left:178px;top:40px;opacity:1;transform:scale(.63)';p.style.cssText='left:545px;top:46px;opacity:1;transform:scale(.92)';}}
+
+const DUR=[8000,6200,6400,6600,13000].map(x=>x*0.55);
+const TITLES=['現場用手機記錄','不良率自動計算','依機台篩選','單日／本週統計','客製樣式'];
+async function scene(s,id){$('hn').textContent=s+1;$('ht').textContent=TITLES[s];document.querySelectorAll('#nav [data-s]').forEach((b,i)=>b.classList.toggle('on',i===s));
+  const pg=$('prog');pg.style.setProperty('--dur',DUR[s]+'ms');pg.classList.remove('go');void pg.offsetWidth;pg.classList.add('go');
+  layout(s);if(s!==4)reset();resetP();
+  if(s>0)recs=BASE.concat([NEWR]);
+  drawPhone();drawDash();
+  if(s===0){cur(700,470);cap('現場拿手機就能填，不用再找點檢表。');await wait(500,id);
+    cursorTo($('pm'));await wait(700,id);click();P.focus='m';P.m='M-02';drawPhone();await wait(600,id);
+    cursorTo($('pp1'));await wait(600,id);click();P.focus='p';for(const t of ['1','12','120','1,200']){P.p=t;drawPhone();await wait(150,id);}
+    cursorTo($('pb1'));await wait(600,id);click();P.focus='b';for(const t of ['1','18']){P.b=t;drawPhone();await wait(150,id);}
+    P.live=true;drawPhone();cap('輸入完，不良率馬上算出來。');await wait(1300,id);
+    P.focus='';cursorTo($('padd'),.5);await wait(700,id);click();P.press=true;drawPhone();await wait(200,id);P.press=false;P.toast=true;drawPhone();
+    recs=BASE.concat([NEWR]);F.fresh=true;drawDash();await wait(1900,id);}
+  if(s===1){cur(700,480);F.fresh=true;F.mark='kpi';drawDash();cap('剛填的紀錄已經進來，總數與不良率自動更新。');await wait(2600,id);
+    F.mark='bars';drawDash();cap('每台機台的不良率排在一起，哪台有問題一眼看出。');await wait(3600,id);}
+  if(s===2){cap('想看單一機台？從選單挑一台。');cursorTo($('dsel'),.5);await wait(900,id);click();F.dd=true;drawDash();await wait(600,id);
+    cursorTo($('dd-M-02'),.5);await wait(700,id);F.hit='M-02';drawDash();click();await wait(300,id);
+    F.dd=false;F.hit='';F.m='M-02';F.mark='kpi';drawDash();cap('只顯示 M-02 的數字和紀錄，其他機台淡掉。');await wait(3900,id);}
+  if(s===3){F.m='M-02';drawDash();cap('切到「本週」，整週累計立刻算好。');cursorTo($('wk'),.5);await wait(900,id);click();F.range='week';F.mark='kpi';drawDash();await wait(2200,id);
+    cursorTo($('dsel'),.5);await wait(800,id);click();F.m='all';F.mark='bars';drawDash();cap('換回全部機台，看整條產線這週的狀況。');await wait(2700,id);}
+  if(s===4){$('sw').classList.add('on');P={m:'M-02',p:'1,200',b:'18',focus:'',live:true,press:false,toast:false,shift:'',why:''};drawPhone();
+    const pick=async(o,t,f)=>{const el=document.querySelector(`#sw [data-o=${o}]`);cursorTo(el,.8);await wait(700,id);click();document.querySelectorAll('#sw .sw').forEach(x=>x.classList.toggle('on',x===el));if(t)cap(t);f();drawDash();drawPhone();await wait(1700,id);};
+    await pick('c1','主色可換成公司代表色。',()=>ST.acc='#1f4e79');
+    await pick('c2','',()=>ST.acc='#2f6b52');
+    await pick('f','欄位照你們的點檢表加，例如班別、不良原因。',()=>{ST.extra=true;P.shift='早班';P.why='毛邊';});
+    await pick('l','加上公司標誌。',()=>ST.logo=true);
+    await pick('w','設定警戒線，超過自動標紅提醒。',()=>ST.warn=true);
+    await wait(1000,id);}
+}
+async function play(from=0){const id=++run;try{for(let s=from;;s=(s+1)%5){await scene(s,id);}}catch(e){if(e!==0)console.error(e);}}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){paused=false;$('pp').textContent='❚❚';$('prog').style.animationPlayState='running';play(+b.dataset.s);}});
+$('pp').onclick=e=>{e.stopPropagation();paused=!paused;$('pp').textContent=paused?'▶':'❚❚';$('prog').style.animationPlayState=paused?'paused':'running';};
+function fit(){const c=$('canvas'),k=c.clientWidth/760;$('scale').style.transform=`scale(${k})`;c.style.height=520*k+'px';}
+addEventListener('resize',fit);fit();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!run)play(0);}));io.observe($('stage'));
+})();
+</script>
+</body>
+</html>
