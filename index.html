@@ -209,21 +209,21 @@ const cats=[
  {k:'報表彙整',d:'將明細資料彙整為月報與統計。',say:'數字整理好了'},
  {k:'人事工時',d:'工時紀錄與薪資結算。',say:'月底不用算到眼花'},
  {k:'文件處理',d:'文件編排、送印與整理。',say:'紙本也交給我'},
- {k:'預約會員',d:'預約、排程與會員紀錄工具，規劃中。',say:'這格還空著'},
  {k:'進銷存',d:'進貨、庫存與訂單管理工具，規劃中。',say:'這格還空著'},
 ];
 const NS='http://www.w3.org/2000/svg',dg=document.getElementById('drawers'),drawers=[];
 cats.forEach((it,i)=>{
  const col=i%2,row=Math.floor(i/2),x=578+col*184,y=52+row*128,cnt=items.filter(x=>x.c===i).length;
+ const w=(i===cats.length-1&&cats.length%2)?354:170,m=x+w/2;
  const d=document.createElementNS(NS,'g');d.setAttribute('class','drawer');d.setAttribute('filter','url(#rough)');
- d.innerHTML=`<rect x="${x}" y="${y}" width="170" height="116" fill="#7a5530" stroke="#2a2219" stroke-width="3"/>
- <g class="sheet"><rect x="${x+26}" y="${y+10}" width="118" height="56" fill="#fffdf8" stroke="#2a2219" stroke-width="2.5"/><path d="M${x+40} ${y+26} h80 M${x+40} ${y+38} h60" stroke="#2a2219" stroke-width="2"/></g>
- <g class="front"><rect x="${x}" y="${y}" width="170" height="116" fill="#d9b07a" stroke="#2a2219" stroke-width="3.5"/>
- <rect x="${x+30}" y="${y+16}" width="110" height="40" fill="#fffdf8" stroke="#2a2219" stroke-width="2.5"/>
- <text x="${x+85}" y="${y+43}" text-anchor="middle" font-size="19" fill="#2a2219">${it.k}</text>
- <text x="${x+148}" y="${y+104}" text-anchor="middle" font-size="14" fill="#2a2219">${cnt||''}</text>
- <path d="M${x+62} ${y+84} Q${x+85} ${y+70} ${x+108} ${y+84}" fill="none" stroke="#2a2219" stroke-width="5" stroke-linecap="round"/>
- <circle cx="${x+62}" cy="${y+84}" r="4" fill="#d9a441"/><circle cx="${x+108}" cy="${y+84}" r="4" fill="#d9a441"/></g>`;
+ d.innerHTML=`<rect x="${x}" y="${y}" width="${w}" height="116" fill="#7a5530" stroke="#2a2219" stroke-width="3"/>
+ <g class="sheet"><rect x="${m-59}" y="${y+10}" width="118" height="56" fill="#fffdf8" stroke="#2a2219" stroke-width="2.5"/><path d="M${m-45} ${y+26} h80 M${m-45} ${y+38} h60" stroke="#2a2219" stroke-width="2"/></g>
+ <g class="front"><rect x="${x}" y="${y}" width="${w}" height="116" fill="#d9b07a" stroke="#2a2219" stroke-width="3.5"/>
+ <rect x="${m-55}" y="${y+16}" width="110" height="40" fill="#fffdf8" stroke="#2a2219" stroke-width="2.5"/>
+ <text x="${m}" y="${y+43}" text-anchor="middle" font-size="19" fill="#2a2219">${it.k}</text>
+ <text x="${x+w-22}" y="${y+104}" text-anchor="middle" font-size="14" fill="#2a2219">${cnt||''}</text>
+ <path d="M${m-23} ${y+84} Q${m} ${y+70} ${m+23} ${y+84}" fill="none" stroke="#2a2219" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="${m-23}" cy="${y+84}" r="4" fill="#d9a441"/><circle cx="${m+23}" cy="${y+84}" r="4" fill="#d9a441"/></g>`;
  d.addEventListener('click',()=>openCat(i));dg.appendChild(d);drawers.push(d);
 });
 function openDrawer(c){drawers.forEach(d=>d.classList.remove('open'));if(c>=0)drawers[c].classList.add('open');}
