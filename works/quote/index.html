@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>估價單｜作品示範｜煦序工作室</title>
+<meta name="description" content="估價單／請款單工具示範：算式自動計算數量、價目表點選加入、自動產出含國字大寫與營業稅的單據。">
+<link rel="icon" href="../../img/cat/check-cat.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--kraft:#efe3c8;--ink:#2a2219;--paper:#fffdf8;--gold:#d9a441;--mint:#a9dccf;--line:#e3d8c0;--muted:#6b6052}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kraft);color:var(--ink);font:15px/1.7 "Noto Sans TC","PingFang TC",sans-serif}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.05em}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 22px}
+.top{padding:18px 0 4px;font-size:13px}.top a{text-decoration:none;opacity:.7}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:10px 0 18px}
+.intro h1{font-size:32px;margin:0}.intro .tag{font-size:12px;background:var(--mint);padding:1px 8px}
+.intro ul{margin:6px 0 0;padding-left:1.2em}.intro li{margin:1px 0}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:7px 20px;border:2px solid var(--ink)}
+
+.demo{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{background:var(--paper);border:2px solid var(--ink);padding:10px 14px;cursor:pointer;opacity:.55;transition:.25s;position:relative;overflow:hidden}
+.steps li.on{opacity:1;box-shadow:4px 5px 0 rgba(42,34,25,.85);transform:translateX(4px)}
+.steps b{font-family:Huninn,sans-serif;font-weight:400;font-size:17px;display:block}.steps small{font-size:13px;color:var(--muted)}
+.steps li .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0}
+.steps li.on .bar{animation:fill var(--dur,6s) linear forwards}
+@keyframes fill{to{width:100%}}
+.ctrl{display:flex;gap:8px;margin-top:4px}.ctrl button{font:inherit;font-size:13px;border:2px solid var(--ink);background:var(--paper);padding:3px 12px;cursor:pointer}
+
+.stage{background:#d9cba9;border:2px solid var(--ink);height:520px;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage *{pointer-events:none}
+.win{position:absolute;background:#fff;border:1.5px solid #2a2219;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:all .6s cubic-bezier(.3,.8,.3,1);overflow:hidden}
+.win .tb{height:26px;background:#f3ecdd;border-bottom:1px solid #d6c9aa;display:flex;align-items:center;gap:5px;padding:0 10px;font-size:11px;color:var(--muted)}
+.win .tb i{width:8px;height:8px;border-radius:50%;background:#d6c9aa;display:inline-block}
+/* 表單視窗 */
+#form{left:28px;top:30px;width:430px;height:430px}
+.fm{padding:14px 16px;font-size:12.5px}
+.fm h4{font-family:Huninn,sans-serif;font-weight:400;font-size:14px;margin:0 0 6px}
+.rh,.rw{display:grid;grid-template-columns:1fr 92px 40px 60px 60px;gap:5px;align-items:center}
+.rh{font-size:10.5px;color:var(--muted);margin-bottom:3px}
+.rw{margin-bottom:6px;transition:.4s}.rw.new{animation:pop .45s}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.f{border:1.5px solid #cdbf9f;border-radius:5px;padding:3px 6px;height:26px;white-space:nowrap;overflow:hidden;background:#fff;font-size:12px}
+.f.n{text-align:right}.f.focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
+.amt{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.calc{font-size:10.5px;color:#2f6b52;margin:-3px 0 6px 0;padding-left:calc(100% - 92px - 40px - 60px - 60px - 15px);opacity:0;transition:.3s}
+.calc.on{opacity:1}
+.caret::after{content:"";display:inline-block;width:1px;height:13px;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.libbtn{float:right;font-size:11px;border:1.5px solid var(--ink);border-radius:5px;padding:0 8px;transition:.2s}.libbtn.press{background:var(--ink);color:#fff}
+.tot{display:flex;justify-content:space-between;margin-top:10px;padding:6px 10px;background:#f3ecdd;border-radius:6px;font-size:12px}.tot b{font-size:15px;font-variant-numeric:tabular-nums}
+.lib{position:absolute;right:16px;top:58px;width:220px;background:#fff;border:1.5px solid var(--ink);border-radius:7px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);opacity:0;transform:translateY(-6px);transition:.35s}
+.lib.on{opacity:1;transform:none}
+.lib .li{display:flex;justify-content:space-between;font-size:11px;border:1px solid var(--line);border-radius:5px;padding:3px 7px;margin-top:4px;transition:.2s}.lib .li span{color:var(--muted)}
+.lib .li.hit{background:#f3ecdd;border-color:var(--ink)}
+.lib .cat{font-size:10px;color:#9a8d76;margin-top:5px}
+/* 單據 */
+#doc{left:430px;top:22px;width:300px;height:424px;transform-origin:top left}
+.doc{padding:16px 18px;font-size:7.6px;line-height:1.5;color:#1d1a16}
+.dh{display:flex;justify-content:space-between;border-bottom:1.5px solid var(--acc);padding-bottom:6px}
+.dh .v{font-size:11px;font-weight:700;display:flex;align-items:center;gap:4px}.dh .t{font-size:14px;font-weight:700;letter-spacing:.25em;color:var(--acc)}
+.logo{width:16px;height:16px;border-radius:50%;background:var(--acc);display:inline-block;animation:pop .5s}
+.doc.grid .dt td,.doc.grid .dt th{border:1px solid #1d1a16}.doc.grid .dc{border:1px solid #1d1a16;padding:3px 5px}.doc.grid .dl div{border-bottom:1px solid #1d1a16}
+.doc.grid .dh{flex-direction:column;align-items:center;text-align:center}.doc.grid .dh>div:last-child{text-align:center!important}
+.dsig div{position:relative}.seal{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid #c8322a;color:#c8322a;font-size:6.5px;line-height:1.15;display:grid;place-items:center;text-align:center;font-weight:700;transform:rotate(-8deg);animation:stamp .45s cubic-bezier(.2,1.6,.4,1)}
+.seal.round{border-radius:50%;width:26px;height:26px;margin:-13px 0 0 6px;font-size:5.5px}
+@keyframes stamp{from{transform:scale(2.4) rotate(10deg);opacity:0}}
+.swatch{position:absolute;left:30px;top:40px;display:grid;gap:8px;opacity:0;transition:.4s}.swatch.on{opacity:1}
+.swatch .sw{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;transition:.2s}.swatch .sw.on{box-shadow:3px 3px 0 var(--ink);transform:translateX(4px)}
+.swatch i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.dc{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin:6px 0;color:#444}
+.dt{width:100%;border-collapse:collapse}.doc{--acc:#1d1a16;transition:.4s}.dt th{background:var(--acc);color:#fff;font-weight:500;padding:2px 3px}
+.dt td{border-bottom:1px solid #ddd;padding:3px}.dt .r{text-align:right}.dt tr.new td{animation:hl 1.4s}
+@keyframes hl{from{background:#fff3c4}}
+.ds{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}.ds .g{font-size:10px;font-weight:700;border-top:1.5px solid #1d1a16;padding-top:2px;font-variant-numeric:tabular-nums}
+.dl{margin-top:8px;color:#444}.dl div{border-bottom:1px dotted #ccc;padding:1px 0}
+.dsig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.dsig div{border:1px solid #aaa;height:34px}
+.mark{outline:2px solid var(--gold);outline-offset:2px;transition:outline-color .3s}
+/* 列印 */
+.pdf{position:absolute;right:46px;bottom:40px;width:120px;text-align:center;opacity:0;transform:scale(.8);transition:.4s}
+.pdf.on{opacity:1;transform:none}.pdf svg{width:70px}.pdf p{margin:4px 0 0;font-size:13px;font-family:Huninn,sans-serif}
+.cursor{position:absolute;left:300px;top:300px;width:22px;transition:left .7s cubic-bezier(.4,.1,.3,1),top .7s cubic-bezier(.4,.1,.3,1);z-index:9;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3))}
+.cursor.click{animation:clk .3s}@keyframes clk{50%{transform:scale(.8)}}
+.cap{position:absolute;left:0;right:0;bottom:0;background:rgba(42,34,25,.92);color:var(--paper);padding:8px 16px;font-size:14px;transition:.3s}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.cta{margin:40px 0 60px;padding:20px 24px;background:var(--paper);border:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{margin:0;font-size:22px}.cta ul{margin:4px 0 0;padding-left:1.2em;font-size:14px}
+@media(max-width:860px){.demo{grid-template-columns:1fr}.steps{grid-template-columns:repeat(5,1fr);gap:5px}.steps li{padding:5px 4px;text-align:center}.steps li.on{transform:none}.steps small{display:none}.steps b{font-size:12px;line-height:1.35}
+ .ctrl{grid-column:1/-1}.stage{height:auto;aspect-ratio:760/520}}
+</style>
+</head>
+<body>
+<div class="w">
+  <p class="top"><a href="../../index.html#works">← 煦序工作室｜作品</a></p>
+  <div class="intro">
+    <div><span class="tag">報價成本・示範作品</span><h1>估價單／請款單</h1>
+      <ul><li>算式自動計算數量</li><li>價目表點選加入</li><li>國字大寫、營業稅</li><li>列印或存成 PDF</li></ul></div>
+    <a class="btn" href="../../index.html#service">洽詢客製</a>
+  </div>
+
+  <div class="demo">
+    <div>
+      <ol class="steps" id="steps">
+        <li data-s="0"><b>1 輸入項目</b><small>數量可直接打算式</small><span class="bar"></span></li>
+        <li data-s="1"><b>2 價目表加入</b><small>常用品項點一下即可</small><span class="bar"></span></li>
+        <li data-s="2"><b>3 單據自動完成</b><small>合計、稅額、大寫自動算</small><span class="bar"></span></li>
+        <li data-s="3"><b>4 列印／存 PDF</b><small>直接交給客戶簽回</small><span class="bar"></span></li>
+        <li data-s="4"><b>5 客製樣式</b><small>顏色、格式、印章依需求調整</small><span class="bar"></span></li>
+      </ol>
+      <div class="ctrl"><button id="pp">暫停</button><button id="rp">重播</button></div>
+    </div>
+    <div class="stage" id="stage" aria-label="估價單操作示範動畫">
+      <div id="scale" style="position:absolute;left:0;top:0;width:760px;height:520px;transform-origin:top left">
+      <div class="win" id="form"><div class="tb"><i></i><i></i><i></i>&nbsp;估價單</div>
+        <div class="fm"><h4>項目 <span class="libbtn" id="libbtn">價目表</span></h4>
+          <div class="rh"><span>項目</span><span>數量／算式</span><span>單位</span><span>單價</span><span style="text-align:right">金額</span></div>
+          <div id="rows"></div>
+          <div class="tot"><span>總計（含稅）</span><b id="ftot">NT$ 0</b></div>
+        </div>
+        <div class="lib" id="lib"><div style="font-size:11px;font-weight:500">價目表</div>
+          <div class="cat">泥作</div><div class="li" id="li1">牆面磁磚貼作<span>2,600／㎡</span></div><div class="li">水泥粉光<span>650／㎡</span></div>
+          <div class="cat">水電</div><div class="li" id="li2">衛浴設備安裝<span>2,500／組</span></div><div class="li">插座迴路新增<span>1,800／處</span></div></div>
+      </div>
+      <div class="win" id="doc"><div class="doc" id="docb"></div></div>
+      <div class="pdf" id="pdf"><svg viewBox="0 0 60 72"><path d="M6 2h34l14 14v52a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#2a2219" stroke-width="3"/><path d="M40 2v14h14" fill="none" stroke="#2a2219" stroke-width="3"/><rect x="10" y="40" width="40" height="16" rx="2" fill="#d8402c"/><text x="30" y="52" text-anchor="middle" font-size="11" fill="#fff" font-family="sans-serif" font-weight="700">PDF</text></svg><p>已存成 PDF</p></div>
+      <div class="swatch" id="sw"><div class="sw" data-o="c0"><i style="background:#1d1a16"></i>經典黑</div><div class="sw" data-o="c1"><i style="background:#1f4e79"></i>專業藍</div><div class="sw" data-o="c2"><i style="background:#2f6b52"></i>沉穩綠</div><div class="sw" data-o="g"><i style="background:repeating-linear-gradient(0deg,#fff 0 3px,#1d1a16 3px 4px)"></i>傳統格線</div><div class="sw" data-o="l"><i style="background:#d9a441;border-radius:50%"></i>公司標誌</div><div class="sw" data-o="s"><i style="border:2px solid #c8322a"></i>公司印章</div></div>
+      <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 2L9 21z" fill="#fff" stroke="#2a2219" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <div class="cap" id="cap"></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">畫面為操作示範，資料皆為範例。實際功能可依行業與表單格式客製。</p>
+
+  <div class="cta"><div><h2>想要自己的版本？</h2><ul><li>套用公司抬頭與常用條款</li><li>建立專屬價目表</li><li>依現有表單格式調整</li></ul></div><a class="btn" href="../../index.html#service">洽詢客製</a></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const money=n=>Math.round(n).toLocaleString('en-US');
+let run=0,paused=false;
+const wait=async(ms,id)=>{let t=0;while(t<ms){await sleep(50);if(id!==run)throw 0;if(!paused)t+=50;}};
+const base=[{n:'既有磁磚拆除及清運',q:'1',u:'式',p:12000,v:1}];
+let rows=[];
+function drawRows(){$('rows').innerHTML=rows.map((r,i)=>`<div class="rw${r.fresh?' new':''}"><span class="f${r.fn?' focus':''}${r.cn==='n'?' caret':''}">${r.n}</span><span class="f n${r.fq?' focus':''}${r.cn==='q'?' caret':''}">${r.q}</span><span class="f">${r.u}</span><span class="f n${r.fp?' focus':''}${r.cn==='p'?' caret':''}">${r.p?money(r.p):''}</span><span class="amt">${r.v!=null&&r.p?money(r.v*r.p):''}</span></div>${r.calc?`<div class="calc on">= ${r.v} ${r.u}</div>`:''}`).join('');
+  rows.forEach(r=>r.fresh=false);const sub=rows.reduce((a,r)=>a+(r.v!=null&&r.p?Math.round(r.v*r.p):0),0);$('ftot').textContent='NT$ '+money(sub*1.05);}
+const upper=n=>{const d='零壹貳參肆伍陸柒捌玖',u=['','拾','佰','仟'],b=['','萬'];const gs=[];while(n>0){gs.unshift(n%10000);n=Math.floor(n/10000);}
+  let out='',zero=false;const sec=g=>{let t='',z=false;for(let i=3;i>=0;i--){const x=Math.floor(g/10**i)%10;if(x){if(z)t+='零';t+=d[x]+u[i];z=false;}else if(t)z=true;}return t;};
+  gs.forEach((g,i)=>{if(!g){if(out)zero=true;return;}if(out&&(zero||g<1000))out+='零';zero=false;out+=sec(g)+b[gs.length-1-i];});return out;};
+let ST={acc:"#1d1a16",grid:false,logo:false,seal:false};
+function drawDoc(shown,totalShown,mark){const list=rows.filter(r=>r.v!=null&&r.p);const sub=list.reduce((a,r)=>a+Math.round(r.v*r.p),0),tax=Math.round(sub*.05),tot=sub+tax;
+  const db=$('docb');db.style.setProperty('--acc',ST.acc);db.classList.toggle('grid',ST.grid);
+  db.innerHTML=`<div class="dh"><div><div class="v">${ST.logo?'<i class="logo"></i>':''}範例工程行</div>台中市○○區○○路 100 號<br>電話 0900-000-000　統編 12345678</div><div style="text-align:right"><div class="t">報價單</div>單號 Q20261213-01<br>有效期限 116 年 1 月 12 日</div></div>
+   <div class="dc"><span>客戶　陳先生</span><span>工程　主臥浴室翻修</span></div>
+   <table class="dt"><tr><th>項次</th><th style="text-align:left">項目</th><th>數量</th><th>單價</th><th class="r">金額</th></tr>
+   ${list.slice(0,shown).map((r,i)=>`<tr class="${i===shown-1&&mark==='row'?'new':''}"><td>${i+1}</td><td>${r.n}${r.calc?`<div style="color:#888;font-size:6.5px">${r.calc}</div>`:''}</td><td class="r">${r.v} ${r.u}</td><td class="r">${money(r.p)}</td><td class="r">${money(r.v*r.p)}</td></tr>`).join('')}</table>
+   <div class="ds"><div class="${mark==='upper'?'mark':''}">新台幣 <b>${totalShown?upper(tot):'　'}</b> 元整（含稅）</div>
+    <div class="${mark==='tot'?'mark':''}" style="text-align:right">小計 ${totalShown?money(sub):''}<br>營業稅 5% ${totalShown?money(tax):''}<div class="g">總計 NT$ ${totalShown?money(tot):''}</div></div></div>
+   <div class="dl ${mark==='terms'?'mark':''}"><div>預計工期　7 個工作天</div><div>付款條件　簽約 30%、泥作完成 40%、驗收 30%</div><div>保固　防水 2 年，其餘 1 年</div></div>
+   <div class="dsig"><div>${ST.seal?'<span class="seal">範例<br>工程行</span><span class="seal round">王小明</span>':''}</div><div></div></div>`;}
+function cursorTo(el,dx=0.7,dy=0.6){const st=$('scale').getBoundingClientRect(),r=el.getBoundingClientRect(),k=st.width/760;
+  $('cur').style.left=((r.left-st.left)+r.width*dx)/k+'px';$('cur').style.top=((r.top-st.top)+r.height*dy)/k+'px';}
+const click=()=>{const c=$('cur');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');};
+async function type(row,key,text,id,speed=110){row.cn=key;for(let i=1;i<=text.length;i++){row[key]=text.slice(0,i);drawRows();await wait(speed,id);}row.cn='';}
+const cap=t=>$('cap').textContent=t;
+function layout(step){const f=$('form'),d=$('doc'),p=$('pdf');p.classList.remove('on');
+  if(step===4){f.style.cssText='left:-300px;top:60px;width:430px;height:430px;opacity:0';return;}if(step<2){f.style.cssText='left:28px;top:30px;width:430px;height:430px;opacity:1';d.style.cssText='left:490px;top:40px;width:240px;height:340px;opacity:.55;transform:scale(.8)';}
+  else if(step===2){f.style.cssText='left:-200px;top:60px;width:430px;height:430px;opacity:.25';d.style.cssText='left:250px;top:14px;width:300px;height:424px;opacity:1;transform:scale(1.15)';}
+  else{f.style.cssText='left:-300px;top:60px;width:430px;height:430px;opacity:0';d.style.cssText='left:130px;top:40px;width:300px;height:424px;opacity:1;transform:scale(1)';}}
+const DUR=[9500,6500,8000,5000,12500];
+async function scene(s,id){document.querySelectorAll('#steps li').forEach((li,i)=>{li.classList.toggle('on',i===s);li.style.setProperty('--dur',DUR[i]+'ms');const b=li.querySelector('.bar');b.style.animation='none';void b.offsetWidth;b.style.animation='';});
+  layout(s);$('sw').classList.remove('on');if(s!==4){ST={acc:'#1d1a16',grid:false,logo:false,seal:false};}
+  if(s===0){rows=base.map(r=>({...r}));drawRows();drawDoc(1,true);cap('輸入項目名稱、數量與單價，金額即時計算。');
+    const r={n:'',q:'',u:'㎡',p:0,v:null};rows.push(r);r.fresh=true;drawRows();await wait(500,id);
+    cursorTo($('rows').lastElementChild.children[0]);click();await wait(500,id);await type(r,'n','地面防水施作（兩道）',id,90);
+    cursorTo($('rows').lastElementChild.children[1]);click();cap('數量可直接輸入算式，例如 2.4×1.8，系統自動計算。');await wait(400,id);
+    await type(r,'q','2.4*1.8+8.4*1.8',id,120);r.v=19.44;r.calc='2.4*1.8+8.4*1.8';drawRows();await wait(600,id);
+    cursorTo($('rows').lastElementChild.children[3]);click();await wait(400,id);r.p=1200;drawRows();drawDoc(2,true,'row');await wait(2200,id);}
+  if(s===1){if(rows.length<2){rows=base.map(r=>({...r}));rows.push({n:'地面防水施作（兩道）',q:'2.4*1.8+8.4*1.8',calc:'2.4*1.8+8.4*1.8',u:'㎡',p:1200,v:19.44});drawRows();drawDoc(2,true);}
+    cap('常用品項存在價目表，點一下就加入，只要填數量。');await wait(300,id);cursorTo($('libbtn'));await wait(800,id);click();$('libbtn').classList.add('press');$('lib').classList.add('on');await wait(700,id);
+    cursorTo($('li1'),.4);await wait(800,id);click();$('li1').classList.add('hit');await wait(300,id);
+    rows.push({n:'牆面磁磚貼作',q:'18.56',u:'㎡',p:2600,v:18.56,fresh:true});$('lib').classList.remove('on');$('libbtn').classList.remove('press');$('li1').classList.remove('hit');drawRows();drawDoc(3,true,'row');await wait(1400,id);
+    cursorTo($('libbtn'));await wait(700,id);click();$('lib').classList.add('on');await wait(500,id);cursorTo($('li2'),.4);await wait(700,id);click();$('li2').classList.add('hit');await wait(300,id);
+    rows.push({n:'衛浴設備安裝',q:'3',u:'組',p:2500,v:3,fresh:true});$('lib').classList.remove('on');$('li2').classList.remove('hit');drawRows();drawDoc(4,true,'row');await wait(1600,id);}
+  if(s===2){if(rows.length<4){rows=base.map(r=>({...r})).concat([{n:'地面防水施作（兩道）',calc:'2.4*1.8+8.4*1.8',q:'',u:'㎡',p:1200,v:19.44},{n:'牆面磁磚貼作',q:'18.56',u:'㎡',p:2600,v:18.56},{n:'衛浴設備安裝',q:'3',u:'組',p:2500,v:3}]);drawRows();}
+    $('cur').style.left='700px';$('cur').style.top='480px';
+    cap('單據同步產生：小計、5% 營業稅、總計自動計算。');drawDoc(4,true,'tot');await wait(2600,id);
+    cap('總金額自動轉為國字大寫，避免手寫錯誤。');drawDoc(4,true,'upper');await wait(2400,id);
+    cap('工期、付款條件、保固一併列出，減少日後爭議。');drawDoc(4,true,'terms');await wait(2600,id);}
+  if(s===3){drawDoc(4,true);cap('按「列印／存成 PDF」，即可交給客戶簽名回傳。');$('cur').style.left='560px';$('cur').style.top='60px';await wait(1200,id);click();await wait(400,id);
+    $('doc').style.cssText='left:600px;top:360px;width:300px;height:424px;opacity:0;transform:scale(.2)';await wait(600,id);$('pdf').classList.add('on');await wait(2600,id);}
+  if(s===4){if(rows.length<4){rows=base.map(r=>({...r})).concat([{n:'地面防水施作（兩道）',calc:'2.4*1.8+8.4*1.8',q:'',u:'㎡',p:1200,v:19.44},{n:'牆面磁磚貼作',q:'18.56',u:'㎡',p:2600,v:18.56},{n:'衛浴設備安裝',q:'3',u:'組',p:2500,v:3}]);}
+    $('doc').style.cssText='left:330px;top:14px;width:300px;height:424px;opacity:1;transform:scale(1.15)';$('sw').classList.add('on');drawDoc(4,true);
+    const pick=async(o,t,f)=>{const el=document.querySelector(`#sw [data-o=${o}]`);cursorTo(el,.8);await wait(700,id);click();document.querySelectorAll('#sw .sw').forEach(x=>x.classList.toggle('on',x===el));if(t)cap(t);f();drawDoc(4,true);await wait(1700,id);};
+    await pick('c1','主色可換成公司代表色。',()=>ST.acc='#1f4e79');
+    await pick('c2','',()=>ST.acc='#2f6b52');
+    await pick('g','也可改成傳統格線表格，沿用原本的紙本格式。',()=>{ST.acc='#1d1a16';ST.grid=true;});
+    await pick('l','加上公司標誌。',()=>ST.logo=true);
+    await pick('s','印章直接印在單據上，不必再手蓋。',()=>ST.seal=true);
+    await wait(1000,id);}
+}
+async function play(from=0){const id=++run;try{for(let s=from;;s=(s+1)%5){await scene(s,id);}}catch(e){}}
+$('steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li){paused=false;$('pp').textContent='暫停';play(+li.dataset.s);}});
+$('pp').onclick=()=>{paused=!paused;$('pp').textContent=paused?'播放':'暫停';document.querySelectorAll('.steps .bar').forEach(b=>b.style.animationPlayState=paused?'paused':'running');};
+$('rp').onclick=()=>{paused=false;$('pp').textContent='暫停';play(0);};
+function fit(){const st=$('stage'),k=st.clientWidth/760;$('scale').style.transform=`scale(${k})`;if(innerWidth>860)st.style.height=520*k+'px';else st.style.height='';}
+addEventListener('resize',fit);fit();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!run)play(0);}));io.observe($('stage'));
+})();
+</script>
+</body>
+</html>
