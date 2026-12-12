@@ -43,7 +43,7 @@ nav a:hover{border-color:var(--gold)}
 .wk{background:var(--paper);border:2px solid var(--ink);box-shadow:4px 5px 0 rgba(42,34,25,.85);padding:18px 20px;display:flex;flex-direction:column}
 .wk .meta{font-size:12px;opacity:.65}
 .wk h3{font-size:21px;margin:4px 0 6px;line-height:1.4}
-.wk p{margin:0 0 14px;font-size:15px;flex:1}
+.wk ul{margin:0 0 14px;padding-left:1.2em;font-size:15px;flex:1}.wk li{margin:1px 0}
 .wk .go{align-self:flex-start;background:var(--ink);color:var(--paper);text-decoration:none;padding:4px 16px;font-size:14px}
 .wk .na{font-size:13px;opacity:.6}
 .wk[hidden]{display:none}
@@ -180,11 +180,11 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 <script src="posts/posts.js"></script>
 <script>
 const items=[
- {k:'估價單',c:0,s:'客人又問：「報價怎麼算的？」',who:'接案者',tag:'免費工具',t:'估價單／請款單',d:'數量可用算式計算，常用品項存入價目表後點選加入。含國字大寫、營業稅、工期、付款條件與保固，可列印或存成 PDF。',go:'開始使用',url:'tools/quote/index.html',say:'估價單在第一格'},
- {k:'影印成冊',c:3,s:'成果報告要印 5 本，頁碼又亂了',who:'行政',tag:'免費工具・開發中',t:'影印成冊小幫手',d:'將多份 PDF 編排為送印檔，處理雙面頁序與頁碼。',say:'這個還在做，快好了'},
- {k:'月報',c:1,s:'每個月都要把收支整理成月報',who:'社區・門市・行政',tag:'免費工具',t:'報表自動彙整',d:'匯入明細資料，自動彙整為可列印的月報，含上月比較與異常提醒。支援多檔合併及銀行、POS 匯出檔。',go:'開始使用',url:'works/report/index.html',say:'月報交給我'},
- {k:'品況',c:1,s:'點檢表是手寫的，要查都找不到',who:'工廠',tag:'示範作品',t:'品況｜機台品質紀錄',d:'記錄各機台生產數與不良數，自動計算不良率。內建範例資料，可直接試用。',go:'試用',url:'works/pinkuang/index.html',say:'紙會不見，手機不會'},
- {k:'工時薪資',c:2,s:'月底對著打卡紙算工時，眼睛好花',who:'工程行',tag:'客戶專案',t:'工時薪資簿｜XX工程行',d:'以語音記錄工時，每半月自動結算薪資。已導入使用，未開放試用。',say:'這個我算，你去喝水'},
+ {k:'估價單',c:0,s:'客人又問：「報價怎麼算的？」',who:'接案者',tag:'免費工具',t:'估價單／請款單',d:['算式自動計算數量', '價目表點選加入', '國字大寫、營業稅', '列印或存成 PDF'],go:'開始使用',url:'tools/quote/index.html',say:'估價單在第一格'},
+ {k:'影印成冊',c:3,s:'成果報告要印 5 本，頁碼又亂了',who:'行政',tag:'免費工具・開發中',t:'影印成冊小幫手',d:['多份 PDF 合併送印', '自動排好雙面頁序', '加上頁碼'],say:'這個還在做，快好了'},
+ {k:'月報',c:1,s:'每個月都要把收支整理成月報',who:'社區・門市・行政',tag:'免費工具',t:'報表自動彙整',d:['匯入 Excel、CSV 明細', '產出可列印的月報', '上月比較、異常提醒'],go:'開始使用',url:'works/report/index.html',say:'月報交給我'},
+ {k:'品況',c:1,s:'點檢表是手寫的，要查都找不到',who:'工廠',tag:'示範作品',t:'品況｜機台品質紀錄',d:['記錄生產數與不良數', '自動計算不良率', '內建範例資料'],go:'試用',url:'works/pinkuang/index.html',say:'紙會不見，手機不會'},
+ {k:'工時薪資',c:2,s:'月底對著打卡紙算工時，眼睛好花',who:'工程行',tag:'客戶專案',t:'工時薪資簿｜XX工程行',d:['語音記錄工時', '每半月自動結算薪資', '已導入客戶使用'],say:'這個我算，你去喝水'},
 ];
 const cats=[
  {k:'報價成本',d:'報價、請款與成本計算。',say:'報價的都在這'},
@@ -213,8 +213,8 @@ function openCat(c){filter(c);say(cats[c].say);document.getElementById('works').
 const fl=document.getElementById('filters'),gr=document.getElementById('grid');
 fl.innerHTML=`<button data-c="-1" class="on">全部</button>`+cats.map((c,i)=>`<button data-c="${i}">${c.k}</button>`).join('');
 fl.onclick=e=>{const b=e.target.closest('button');if(b)filter(+b.dataset.c);};
-gr.innerHTML=items.map(it=>`<article class="wk" data-c="${it.c}"><span class="meta">${cats[it.c].k}・${it.tag}</span><h3>${it.t}</h3><p>${it.d}</p>${it.url?`<a class="go" href="${it.url}">${it.go}</a>`:`<span class="na">${it.tag.includes('開發中')?'開發中':it.tag==='客戶專案'?'客戶專案，不開放試用':'寫法整理中'}</span>`}</article>`).join('')
- +cats.map((c,i)=>items.some(x=>x.c===i)?'':`<article class="wk" data-c="${i}"><span class="meta">${c.k}</span><h3>${c.k}工具</h3><p>${c.d}</p><span class="na">規劃中</span></article>`).join('');
+gr.innerHTML=items.map(it=>`<article class="wk" data-c="${it.c}"><span class="meta">${cats[it.c].k}・${it.tag}</span><h3>${it.t}</h3><ul>${it.d.map(x=>`<li>${x}</li>`).join('')}</ul>${it.url?`<a class="go" href="${it.url}">${it.go}</a>`:`<span class="na">${it.tag.includes('開發中')?'開發中':it.tag==='客戶專案'?'客戶專案，不開放試用':'寫法整理中'}</span>`}</article>`).join('')
+ +cats.map((c,i)=>items.some(x=>x.c===i)?'':`<article class="wk" data-c="${i}"><span class="meta">${c.k}</span><h3>${c.k}工具</h3><ul><li>規劃中</li></ul></article>`).join('');
 function filter(c){fl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.c===c));
  gr.querySelectorAll('.wk').forEach(w=>w.hidden=c>=0&&+w.dataset.c!==c);openDrawer(c);}
 let bt;function say(s){document.getElementById('say').textContent=s;const b=document.getElementById('bubble');b.setAttribute('opacity',1);clearTimeout(bt);bt=setTimeout(()=>b.setAttribute('opacity',0),2600);
