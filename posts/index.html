@@ -17,6 +17,6 @@
 <div class="list" id="list"></div>
 </article>
 <script src="posts.js"></script>
-<script>document.getElementById('list').innerHTML=POSTS.length?'':'<p>第一篇在寫了。</p>';if(POSTS.length)document.getElementById('list').innerHTML=POSTS.map(p=>`<a href="${p.file}"><span>${p.date}・${p.kind}</span><b>${p.title}</b><span>${p.sum}</span></a>`).join('');</script>
+<script>document.getElementById('list').innerHTML=POSTS.length?'':'<p>文章整理中。</p>';if(POSTS.length)document.getElementById('list').innerHTML=POSTS.map(p=>`<a href="${p.file}"><span>${p.date}・${p.kind}</span><b>${p.title}</b><span>${p.sum}</span></a>`).join('');</script>
 </body>
 </html>

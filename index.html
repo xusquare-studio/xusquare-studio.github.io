@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>煦序工作室</title>
-<meta name="description" content="同一件事，不想再做第五遍。我是煦恩，做行政第 3 年，把常常重做的雜事做成小工具。">
+<meta name="description" content="煦序工作室：把重複性的行政與事務工作，整理成工具與範本。">
 <meta property="og:title" content="煦序工作室">
-<meta property="og:description" content="同一件事，不想再做第五遍。常常重做的雜事，我做成小工具收進抽屜裡。">
+<meta property="og:description" content="把重複性的行政與事務工作，整理成工具與範本。">
 <meta property="og:image" content="https://xusquare-studio.github.io/img/cat/check-cat.png">
 <link rel="icon" href="img/cat/check-cat.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,7 +101,7 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 
 <section class="hero w">
   <h1>同一件事，<span style="display:inline-block">不想再做第五遍</span></h1>
-  <p>常常重做的雜事，我做成小工具收進抽屜裡</p>
+  <p>把重複性的行政與事務工作，整理成工具與範本。</p>
 </section>
 
 <div class="scene w">
@@ -167,14 +167,14 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 
 <section class="w desk" id="desk">
   <div>
-    <p class="label">櫃台上的紙條<small>點一張，貓會幫你找抽屜</small></p>
+    <p class="label">常見的重複工作<small>點選紙條，查看對應的工具</small></p>
     <div class="slips" id="slips"></div>
   </div>
   <aside class="card" id="card">
-    <span class="tag">還沒選</span>
-    <h3>先點一張紙條</h3>
-    <p>或直接拉開右邊的抽屜</p>
-    <div class="count">今天收掉 <b id="n">0</b> 張</div>
+    <span class="tag">工具與作品</span>
+    <h3>請選擇一張紙條</h3>
+    <p>也可以直接點選抽屜。</p>
+    <div class="count">已處理 <b id="n">0</b> 件</div>
   </aside>
 </section>
 
@@ -184,8 +184,8 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 </section>
 
 <footer id="about"><div class="w">
-  <div><h3>關於</h3><p>我是煦恩，做行政第 3 年，最怕同一件事一直重來</p></div>
-  <div><h3>聯絡</h3><p>有一件你一直重做的事，可以<a href="mailto:xusquarestudio@gmail.com?subject=%E6%B4%BD%E8%A9%A2">寫信給我</a><br><a href="https://www.threads.com/@xusquare.studio">Threads</a>・<a href="https://www.instagram.com/xusquare.studio/">Instagram</a>　@xusquare.studio</p></div>
+  <div><h3>關於</h3><p>煦恩，行政工作第 3 年。專注於把重複性的作業整理成工具與範本。</p></div>
+  <div><h3>聯絡</h3><p>有想改善的重複性工作，歡迎<a href="mailto:xusquarestudio@gmail.com?subject=%E6%B4%BD%E8%A9%A2">來信洽詢</a>。<br><a href="https://www.threads.com/@xusquare.studio">Threads</a>・<a href="https://www.instagram.com/xusquare.studio/">Instagram</a>　@xusquare.studio</p></div>
   <img src="img/cat/stamp-cat.svg" alt="煦序工作室 已處理">
 </div><p class="w copy">© 2026 煦序工作室</p></footer>
 
@@ -193,12 +193,12 @@ footer img{width:110px;transform:rotate(-8deg);background:var(--kraft);border-ra
 <script src="posts/posts.js"></script>
 <script>
 const items=[
- {k:'估價單',s:'客人又問：「報價怎麼算的？」',who:'接案的人',tag:'免費小工具',t:'工程估價單／請款單',d:'填品項和數量，金額自己算，存成 PDF 傳給客人',go:'打開來用',url:'tools/quote/',say:'估價單在第一格'},
- {k:'影印成冊',s:'成果報告要印 5 本，頁碼又亂了',who:'行政',tag:'免費小工具・製作中',t:'影印成冊小幫手',d:'好幾份 PDF 排成可以直接送印的檔案，還在做',say:'這個還在做，快好了'},
- {k:'提問範本',s:'同一題，今天被問第 5 次',who:'行政',tag:'小技巧',t:'給一張四格範本',d:'要辦什麼、什麼時候要、準備了什麼、卡在哪裡，照著填再傳來，大部分看一次就能回',say:'貼一張就好'},
- {k:'品況',s:'點檢表是手寫的，要查都找不到',who:'工廠',tag:'練習作品',t:'品況｜機台品質紀錄',d:'輸入生產數和不良數，自動算不良率。資料是編的，可以隨便試',go:'試用看看',url:'works/pinkuang/',say:'紙會不見，手機不會'},
- {k:'工時薪資',s:'月底對著打卡紙算工時，眼睛好花',who:'工程行',tag:'作品・實際在用',t:'工時薪資簿｜XX工程行',d:'對手機講一句就記好工時，半個月結算一次。實際在用，不開放試用',say:'這個我算，你去喝水'},
- {k:'請示信',s:'主管說這封信看不懂',who:'上班族',tag:'小技巧',t:'請示信的第一句',d:'第一句就寫要對方決定什麼，再附兩個選項和你的建議',say:'先講要他決定什麼'},
+ {k:'估價單',s:'客人又問：「報價怎麼算的？」',who:'接案者',tag:'免費工具',t:'工程估價單／請款單',d:'輸入品項與數量，自動計算金額，可匯出 PDF。',go:'開始使用',url:'tools/quote/',say:'估價單在第一格'},
+ {k:'影印成冊',s:'成果報告要印 5 本，頁碼又亂了',who:'行政',tag:'免費工具・開發中',t:'影印成冊小幫手',d:'將多份 PDF 編排為送印檔，處理雙面頁序與頁碼。',say:'這個還在做，快好了'},
+ {k:'提問範本',s:'同一題，今天被問第 5 次',who:'行政',tag:'工作方法',t:'四格提問範本',d:'以事項、期限、已備資料、待解問題四欄整理需求，減少來回確認。',say:'貼一張就好'},
+ {k:'品況',s:'點檢表是手寫的，要查都找不到',who:'工廠',tag:'示範作品',t:'品況｜機台品質紀錄',d:'記錄各機台生產數與不良數，自動計算不良率。內建範例資料，可直接試用。',go:'試用',url:'works/pinkuang/',say:'紙會不見，手機不會'},
+ {k:'工時薪資',s:'月底對著打卡紙算工時，眼睛好花',who:'工程行',tag:'客戶專案',t:'工時薪資簿｜XX工程行',d:'以語音記錄工時，每半月自動結算薪資。已導入使用，未開放試用。',say:'這個我算，你去喝水'},
+ {k:'請示信',s:'主管說這封信看不懂',who:'上班族',tag:'工作方法',t:'請示信寫法',d:'首句載明待決事項，再附選項與建議，便於主管快速回覆。',say:'先講要他決定什麼'},
 ];
 const NS='http://www.w3.org/2000/svg',dg=document.getElementById('drawers'),drawers=[];
 items.forEach((it,i)=>{
@@ -220,7 +220,7 @@ items.forEach((it,i)=>{const e=document.createElement('div');e.className='slip';
 function pick(i,fromSlip){
  const it=items[i];drawers.forEach(d=>d.classList.remove('open'));drawers[i].classList.add('open');
  const s=slipEls[i];if(!s.classList.contains('done')){s.classList.add('done');n++;}
- document.getElementById('card').innerHTML=`<span class="tag">${it.tag}</span><h3>${it.t}</h3><p>${it.d}</p>${it.url?`<a class="go" href="${it.url}">${it.go}</a>`:''}<div class="count">今天收掉 <b>${n}</b> 張${n===items.length?'，貓要下班了':''}</div>`;
+ document.getElementById('card').innerHTML=`<span class="tag">${it.tag}</span><h3>${it.t}</h3><p>${it.d}</p>${it.url?`<a class="go" href="${it.url}">${it.go}</a>`:''}<div class="count">已處理 <b>${n}</b> 件</div>`;
  say(it.say);
  if(innerWidth<820&&fromSlip)document.getElementById('card').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -235,7 +235,7 @@ function clock(){const t=new Date(new Date().toLocaleString('en-US',{timeZone:'A
  document.getElementById('hh').setAttribute('transform',`rotate(${(h%12)*30+m/2} 500 186)`);document.getElementById('mm').setAttribute('transform',`rotate(${m*6} 500 186)`);
  const night=h<6||h>=18;document.getElementById('sky').setAttribute('fill',night?'#2f3a52':'#a9dccf');const s=document.getElementById('sun');s.setAttribute('fill',night?'#f2e6b8':'#E8963C');s.setAttribute('r',night?15:22);}
 clock();setInterval(clock,30000);
-const PL=window.POSTS||[];if(!PL.length){document.getElementById('allposts').style.display='none';document.getElementById('postlist').innerHTML='<p class="empty">第一篇在寫了，先到 <a href="https://www.threads.com/@xusquare.studio">Threads</a> 看看</p>';}
+const PL=window.POSTS||[];if(!PL.length){document.getElementById('allposts').style.display='none';document.getElementById('postlist').innerHTML='<p class="empty">文章整理中，近期內容請見 <a href="https://www.threads.com/@xusquare.studio">Threads</a>。</p>';}
 else document.getElementById('postlist').innerHTML=PL.slice(0,3).map(p=>`<a class="post" href="posts/${p.file}"><time>${p.date}</time><div><h3>${p.title}</h3><p>${p.sum}</p></div><span class="kind">${p.kind}</span></a>`).join('');
 </script>
 </body>
