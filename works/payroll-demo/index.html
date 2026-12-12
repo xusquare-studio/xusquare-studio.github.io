@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工時薪資簿｜作品示範｜煦序工作室</title>
+<meta name="description" content="工時薪資簿示範：一句話語音記工、多人補登，每半月自動結算薪資、扣借款，薪資明細一鍵傳到 LINE。">
+<link rel="icon" href="../../img/cat/check-cat.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--kraft:#efe3c8;--ink:#2a2219;--paper:#fffdf8;--gold:#d9a441;--mint:#a9dccf;--line:#e3d8c0;--muted:#6b6052}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kraft);color:var(--ink);font:15px/1.7 "Noto Sans TC","PingFang TC",sans-serif}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.05em}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 22px}
+.top{padding:18px 0 4px;font-size:13px}.top a{text-decoration:none;opacity:.7}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:10px 0 18px}
+.intro h1{font-size:32px;margin:0}.intro .tag{font-size:12px;background:var(--mint);padding:1px 8px}
+.intro ul{margin:6px 0 0;padding-left:1.2em}.intro li{margin:1px 0}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:7px 20px;border:2px solid var(--ink)}
+
+.hud{position:relative;min-height:60px;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box;z-index:10}
+.hud .no{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:20px Huninn,sans-serif;flex-shrink:0;transition:.3s}
+.hud .ht{flex:1;min-width:0;line-height:1.35}.hud .ht b{font:18px Huninn,sans-serif;display:block}.hud .ht span{font-size:13.5px;color:var(--muted);display:block;transition:opacity .25s}
+.nav{display:flex;gap:7px;align-items:center;pointer-events:auto!important}.nav *{pointer-events:auto!important}
+.nav button{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;padding:0;cursor:pointer}.nav button.on{background:var(--ink);transform:scale(1.25)}
+.nav .pp{width:auto;height:auto;border-radius:4px;font-size:10px;padding:2px 6px;margin-left:6px;letter-spacing:-1px}
+.prog{position:absolute;left:0;bottom:-2px;z-index:2;height:3px;background:var(--gold);width:0}.prog.go{animation:fill var(--dur,6s) linear forwards}
+@keyframes fill{to{width:100%}}
+.canvas{position:relative;overflow:hidden;height:520px}
+.stage{max-width:900px;margin:0 auto;background:#d9cba9;border:2px solid var(--ink);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage *{pointer-events:none}
+.win{position:absolute;background:#fff;border:1.5px solid #2a2219;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:all .45s cubic-bezier(.3,.8,.3,1);overflow:hidden;transform-origin:top left}
+.win .tb{height:26px;background:#f3ecdd;border-bottom:1px solid #d6c9aa;display:flex;align-items:center;gap:5px;padding:0 10px;font-size:11px;color:var(--muted)}
+.win .tb i{width:8px;height:8px;border-radius:50%;background:#d6c9aa;display:inline-block}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+.caret::after{content:"";display:inline-block;width:1px;height:13px;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mark{outline:2px solid var(--gold);outline-offset:2px;transition:outline-color .3s}
+.logo{width:16px;height:16px;border-radius:50%;background:var(--gold);border:2px solid #fff;display:inline-block;animation:pop .5s;flex-shrink:0}
+/* 手機 */
+.phone{position:absolute;width:220px;height:456px;background:#1d1a16;border-radius:30px;padding:10px;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:all .45s cubic-bezier(.3,.8,.3,1);transform-origin:top left;z-index:4}
+.scr{background:#fbf8f1;border-radius:22px;height:100%;overflow:hidden;position:relative;font-size:12px}
+.notch{position:absolute;left:50%;top:6px;width:60px;height:14px;margin-left:-30px;background:#1d1a16;border-radius:8px;z-index:2}
+.pbar{background:var(--acc,#1d1a16);color:#fff;padding:26px 14px 9px;font:15px Huninn,sans-serif;display:flex;align-items:center;gap:6px;transition:background .4s}
+.pf{padding:10px 14px}
+.pf label{display:block;font-size:10.5px;color:var(--muted);margin:7px 0 2px}
+.pin{border:1.5px solid #cdbf9f;border-radius:7px;height:30px;padding:0 9px;display:flex;align-items:center;justify-content:space-between;background:#fff;font-size:13px;font-variant-numeric:tabular-nums}
+.pin.focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chip{border:1.5px solid #cdbf9f;border-radius:14px;padding:0 8px;font-size:11px;background:#fff;transition:.2s}.chip.on{background:var(--acc,#1d1a16);border-color:var(--acc,#1d1a16);color:#fff}
+.extra{animation:pop .45s}
+.live{margin-top:8px;font-size:11px;color:#2f6b52;opacity:0;transition:.3s}.live.on{opacity:1}
+.pbtn{margin-top:10px;background:var(--acc,#1d1a16);color:#fff;text-align:center;border-radius:8px;padding:7px;font-size:13px;transition:.2s}.pbtn.press{transform:scale(.95);opacity:.8}
+.ptoast{position:absolute;left:12px;right:12px;bottom:16px;background:#2f6b52;color:#fff;border-radius:8px;padding:6px 8px;font-size:11px;text-align:center;opacity:0;transform:translateY(8px);transition:.35s}.ptoast.on{opacity:1;transform:none}
+.swatch{position:absolute;left:24px;top:40px;display:grid;gap:8px;opacity:0;transition:.4s;z-index:5}.swatch.on{opacity:1}
+.swatch .sw{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;transition:.2s}.swatch .sw.on{box-shadow:3px 3px 0 var(--ink);transform:translateX(4px)}
+.swatch i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.cursor{position:absolute;left:300px;top:300px;width:22px;transition:left .42s cubic-bezier(.4,.1,.3,1),top .42s cubic-bezier(.4,.1,.3,1);z-index:9;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3))}
+.cursor.click{animation:clk .3s}@keyframes clk{50%{transform:scale(.8)}}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.cta{margin:40px 0 60px;padding:20px 24px;background:var(--paper);border:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{margin:0;font-size:22px}.cta ul{margin:4px 0 0;padding-left:1.2em;font-size:14px}
+@media(max-width:600px){.hud{flex-wrap:wrap;padding:8px 12px;gap:8px}.hud .ht{flex-basis:calc(100% - 50px)}.nav{width:100%;justify-content:center}.hud .ht b{font-size:16px}.hud .ht span{font-size:13px}}
+
+/* 工時薪資簿 */
+.scr{font-size:11.5px}
+.pbar{justify-content:space-between}.pbar small{font:10px "Noto Sans TC",sans-serif;opacity:.8}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:10.5px;border-bottom:1px solid var(--line);background:#fff}
+.ptabs span{padding:4px 0;color:var(--muted)}.ptabs span.on{color:var(--acc,#1d1a16);font-weight:700;box-shadow:inset 0 -2px 0 var(--acc,#1d1a16)}
+.pf{padding:8px 12px}
+.say{border:1.5px solid #cdbf9f;border-radius:10px;background:#fff;padding:7px 9px;min-height:58px;font-size:12px;line-height:1.55}
+.say.empty{color:#aaa}
+.mic{width:64px;height:64px;border-radius:50%;background:var(--acc,#1d1a16);margin:14px auto 4px;display:grid;place-items:center;position:relative;transition:background .4s}
+.mic svg{width:26px}
+.mic.on::before,.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc,#1d1a16);opacity:.5;animation:ring 1.1s infinite}
+.mic.on::after{animation-delay:.55s}
+@keyframes ring{to{inset:-22px;opacity:0}}
+.mtx{text-align:center;font-size:10.5px;color:var(--muted)}
+.card{border:1.5px solid var(--ink);border-radius:9px;background:#fff;padding:6px 9px;margin-top:8px;animation:pop .4s}
+.card h5{margin:0 0 3px;font-size:11px;font-weight:700;display:flex;justify-content:space-between}
+.card h5 span{font-weight:400;color:var(--muted)}
+.ln{display:grid;grid-template-columns:1fr 50px 44px;align-items:center;white-space:nowrap;padding:2px 0;border-top:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.ln em{font-style:normal;color:var(--muted);font-size:9.5px;display:block;line-height:1.2}.ln span:nth-child(n+2){text-align:right}
+.wk{display:grid;grid-template-columns:18px 1fr 54px;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.ck{width:15px;height:15px;border:1.5px solid #cdbf9f;border-radius:4px;display:grid;place-items:center;font-size:10px;color:#fff;transition:.2s}.ck.on{background:var(--acc,#1d1a16);border-color:var(--acc,#1d1a16)}
+.hr{border:1.5px solid #cdbf9f;border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;transition:.2s}.hr.focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(217,164,65,.35)}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv b{font-size:13px}.kv.big b{font-size:18px;color:var(--acc,#1d1a16)}
+.kv .pin{height:26px;width:90px;justify-content:flex-end}
+.lock{display:inline-block;font-size:10px;background:#2f6b52;color:#fff;border-radius:10px;padding:0 7px;animation:pop .4s}
+.rule{font-size:10px;color:var(--muted);margin-top:6px;padding:3px 6px;background:#f3ecdd;border-radius:5px;transition:.3s}
+.dl{font-variant-numeric:tabular-nums;font-size:11px}
+.dl .row{display:grid;grid-template-columns:38px 1fr 46px 44px;padding:3px 0;border-bottom:1px solid var(--line)}.dl .row span:nth-child(n+3){text-align:right}
+.dl .row.new{animation:hl 1.4s}@keyframes hl{from{background:#fff0c2}}
+/* LINE 視窗 */
+.chat{position:absolute;width:300px;height:400px;background:#8cabd9;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;transition:all .45s cubic-bezier(.3,.8,.3,1);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.chat .ct{background:#2b3a55;color:#fff;font-size:12px;padding:7px 12px}
+.bub{margin:12px 12px 0 50px;background:#a6e3a1;border-radius:12px 12px 2px 12px;padding:8px 10px;font-size:10.5px;line-height:1.55;white-space:pre-line;animation:pop .45s;font-variant-numeric:tabular-nums}
+.bub+.tm{text-align:right;font-size:9px;color:#fff;margin:2px 12px 0}
+/* 總表 */
+.sumw{position:absolute;width:250px;background:#fff;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:all .45s;font-size:11px;font-variant-numeric:tabular-nums}
+.sumw h5{margin:0;padding:6px 10px;background:var(--acc,#1d1a16);color:#fff;font-size:12px;font-weight:500;transition:background .4s}
+.sumw .r{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:4px;padding:4px 10px;border-bottom:1px solid var(--line)}.sumw .r span:nth-child(n+2){text-align:right}
+.sumw .r.th{color:var(--muted);font-size:10px;background:#f3ecdd}.sumw .r.tt{font-weight:700}
+.bigcap{position:absolute;font:16px/1.5 Huninn,sans-serif;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px;transition:all .4s;box-shadow:3px 3px 0 rgba(42,34,25,.25)}
+.wave{display:flex;gap:3px;align-items:center;height:22px;margin-bottom:4px}.wave i{width:4px;background:var(--gold);border-radius:2px;animation:wv .8s infinite ease-in-out}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}.wave i:nth-child(6){animation-delay:.25s}.wave i:nth-child(7){animation-delay:.15s}
+@keyframes wv{0%,100%{height:4px}50%{height:20px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <p class="top"><a href="../../index.html#works">← 煦序工作室｜作品</a></p>
+  <div class="intro">
+    <div><span class="tag">人事工時・客戶專案</span><h1>工時薪資簿</h1>
+      <ul><li>一句話語音記工</li><li>忘了記可多人補登</li><li>每半月自動結算、扣借款</li><li>薪資明細傳到 LINE</li></ul></div>
+    <a class="btn" href="../../index.html#service">洽詢客製</a>
+  </div>
+
+  <div class="stage" id="stage" aria-label="工時薪資簿操作示範動畫">
+    <div class="hud"><span class="no" id="hn">1</span><div class="ht"><b id="ht"></b><span id="cap"></span></div>
+      <div class="nav" id="nav"><button data-s="0" title="語音記工"></button><button data-s="1" title="多人補登"></button><button data-s="2" title="半月結算"></button><button data-s="3" title="明細傳 LINE"></button><button data-s="4" title="客製樣式"></button><button class="pp" id="pp" title="暫停">❚❚</button></div>
+      <i class="prog" id="prog"></i></div>
+    <div class="canvas" id="canvas"><div id="scale" style="position:absolute;left:0;top:0;width:760px;height:520px;transform-origin:top left">
+    <div id="scn" style="position:absolute;left:0;top:0;width:760px;height:520px">
+      <div class="phone" id="ph"><div class="scr" id="scr"></div></div>
+      <div class="bigcap" id="bc"></div>
+      <div class="chat" id="chat"><div class="ct">‹　阿明</div><div id="chb"></div></div>
+      <div class="sumw" id="sumw"><h5>2026 年度總表</h5>
+        <div class="r th"><span>員工</span><span>應發</span><span>扣借款</span><span>實發</span></div>
+        <div class="r"><span>阿明</span><span>702,400</span><span>30,000</span><span>672,400</span></div>
+        <div class="r"><span>阿華</span><span>641,200</span><span>0</span><span>641,200</span></div>
+        <div class="r"><span>小傑</span><span>498,300</span><span>12,000</span><span>486,300</span></div>
+        <div class="r tt"><span>合計</span><span>1,841,900</span><span>42,000</span><span>1,799,900</span></div></div>
+      <div class="swatch" id="sw"><div class="sw" data-o="c1"><i style="background:#1f4e79"></i>專業藍</div><div class="sw" data-o="c2"><i style="background:#2f6b52"></i>沉穩綠</div><div class="sw" data-o="r"><i style="background:repeating-linear-gradient(0deg,#fff 0 3px,#1d1a16 3px 4px)"></i>計薪規則</div><div class="sw" data-o="l"><i style="background:#d9a441;border-radius:50%"></i>公司標誌</div><div class="sw" data-o="t"><i style="border:2px solid #1d1a16;border-radius:2px"></i>年度總表</div></div>
+      <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 2L9 21z" fill="#fff" stroke="#2a2219" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </div>
+    </div>
+    </div>
+  </div>
+  <p class="note">畫面為操作示範，資料皆為範例。實際功能可依計薪方式與發薪週期客製。</p>
+
+  <div class="cta"><div><h2>想要自己的版本？</h2><ul><li>照你們的計薪規則設定</li><li>員工小名、工地都記得</li><li>老闆、會計多人同步</li></ul></div><a class="btn" href="../../index.html#service">洽詢客製</a></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const num=n=>Math.round(n).toLocaleString('en-US');
+let run=0,paused=false;
+const SP=0.55;const wait=async(ms,id)=>{ms*=SP;let t=0;let last=performance.now();while(t<ms){await sleep(25);if(id!==run)throw 0;const now=performance.now();if(!paused)t+=now-last;last=now;}};
+const cap=t=>$('cap').textContent=t;
+const click=()=>{const c=$('cur');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');};
+const cur=(x,y)=>{$('cur').style.left=x+'px';$('cur').style.top=y+'px';};
+function cursorTo(el,dx=0.7,dy=0.6){const st=$('scn').getBoundingClientRect(),r=el.getBoundingClientRect(),k=st.width/760;
+  cur(((r.left-st.left)+r.width*dx)/k,((r.top-st.top)+r.height*dy)/k);}
+
+let ST;const reset=()=>ST={acc:'#1d1a16',logo:false,ot:false,sum:false};reset();
+let V;
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="8" y="3" width="8" height="12" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const SAY='阿明、阿華今天在沙鹿工地一工，阿明加班兩小時';
+const WAGE={'阿明':2800,'阿華':2600,'小傑':2200};
+function head(tab){return `<div class="notch"></div><div class="pbar"><span style="display:flex;align-items:center;gap:6px">${ST.logo?'<i class="logo"></i>':''}範例工程行</span><small>工時薪資簿</small></div>
+  <div class="ptabs">${['記工','補登','發薪','員工'].map((t,i)=>`<span class="${i===tab?'on':''}">${t}</span>`).join('')}</div>`;}
+function drawPhone(){const s=$('scr');s.style.setProperty('--acc',ST.acc);let h='';
+  if(V.scr==='voice'){h=head(0)+`<div class="pf"><label style="margin-top:2px">按住麥克風，說一句話</label>
+     <div class="say ${V.say?'':'empty'}">${V.say||'例：阿明今天在沙鹿工地一工'}</div>
+     ${V.card?`<div class="card"><h5>2026/12/12　沙鹿工地<span>請確認</span></h5>
+       <div class="ln"><span>阿明<em>含加班 2 小時</em></span><span>1.25 工</span><span>${num(2800*1.25)}</span></div>
+       <div class="ln"><span>阿華</span><span>1 工</span><span>${num(2600)}</span></div></div>
+       <div class="pbtn ${V.press?'press':''}" id="psave">確認存檔</div>`:`<div class="mic ${V.mic?'on':''}" id="mic">${MIC}</div><div class="mtx">${V.mic?'聽寫中…':'按住說話'}</div>`}</div>`;}
+  if(V.scr==='back'){h=head(1)+`<div class="pf"><label style="margin-top:2px">記哪一天？</label><div class="pin ${V.f==='d'?'focus':''}" id="pd">${V.date}</div>
+     <label>工地</label><div class="chips"><span class="chip ${V.site?'on':''}" id="psite">沙鹿工地</span><span class="chip">大雅透天</span><span class="chip">＋新增</span></div>
+     <label>出工的人（工時可個別調）</label>
+     ${['阿明','阿華','小傑'].map((n,i)=>`<div class="wk"><span class="ck ${V.ck[i]?'on':''}" id="ck${i}">✓</span><span>${n}</span><span class="hr ${V.f==='h'+i?'focus':''}" id="hr${i}">${V.ck[i]?V.hr[i]+' 時':'—'}</span></div>`).join('')}
+     <div class="live on" style="margin-top:6px">${V.ck.some(x=>x)?'合計 '+V.ck.reduce((a,c,i)=>a+(c?V.hr[i]/8:0),0)+' 工':''}</div>
+     <div class="pbtn ${V.press?'press':''}" id="psave">存好，記下一天</div></div>`;}
+  if(V.scr==='pay'){const gross=31500+(ST.ot?238:0),borrow=V.borrow?+V.borrow.replace(/,/g,''):0;
+    h=head(2)+`<div class="pf"><label style="margin-top:2px">發薪期間</label><div class="chips"><span class="chip on">12/1–12/15</span><span class="chip">12/16–12/31</span></div>
+     <label>員工</label><div class="pin">阿明　日薪 2,800<span>▾</span></div>
+     <div class="kv"><span>出工</span><b>11.25 工</b></div>
+     <div class="kv ${V.mk==='g'?'mark':''}"><span>應發</span><b>${num(gross)}</b></div>
+     <div class="kv"><span>扣借款 <em style="font-style:normal;color:var(--muted);font-size:10px">（剩 15,000）</em></span><span class="pin ${V.f==='b'?'focus':''}" id="pbor"><span class="${V.f==='b'?'caret':''}">${V.borrow}</span></span></div>
+     <div class="kv big ${V.mk==='n'?'mark':''}"><span>實發 ${V.lock?'<span class="lock">🔒 已發薪</span>':''}</span><b>${num(gross-borrow)}</b></div>
+     <div class="rule ${V.mk==='r'?'mark':''}">1 工＝8 小時｜${ST.ot?'加班 1.34 倍計算':'加班照日薪比例'}</div>
+     ${V.detail?'':`<div class="pbtn ${V.press?'press':''}" id="plock">鎖定發薪</div>`}</div>`;}
+  if(V.scr==='detail'){h=head(2)+`<div class="pf"><label style="margin-top:2px">阿明　12/1–12/15 薪資明細</label><div class="dl">
+     ${[['12/01','沙鹿工地',1],['12/02','沙鹿工地',1],['12/03','大雅透天',.75],['12/04','大雅透天',1]].map(r=>`<div class="row"><span>${r[0]}</span><span>${r[1]}</span><span>${r[2]} 工</span><span>${num(r[2]*2800)}</span></div>`).join('')}
+     <div class="row" style="color:var(--muted)"><span>⋯</span><span></span><span></span><span></span></div>
+     <div class="row"><span>12/12</span><span>沙鹿工地</span><span>1.25 工</span><span>3,500</span></div></div>
+     <div class="kv"><span>應發</span><b>31,500</b></div><div class="kv"><span>扣借款</span><b>5,000</b></div><div class="kv big"><span>實發</span><b>26,500</b></div>
+     <div class="pbtn ${V.press?'press':''}" id="pline" style="background:#06c755">傳到 LINE</div></div>`;}
+  s.innerHTML=h+`<div class="ptoast ${V.toast?'on':''}">${V.toast||''}</div>`;}
+const bc=(html,css)=>{const b=$('bc');b.innerHTML=html;b.style.cssText=css;};
+
+function layout(s){const p=$('ph'),c=$('chat'),w=$('sumw');$('sw').classList.remove('on');
+  c.style.cssText='left:800px;top:60px;opacity:0';w.style.cssText='left:800px;top:120px;opacity:0';bc('','left:520px;top:120px;opacity:0');
+  if(s<3)p.style.cssText='left:150px;top:28px;opacity:1;transform:scale(1)';
+  else if(s===3)p.style.cssText='left:110px;top:28px;opacity:1;transform:scale(1)';
+  else p.style.cssText='left:220px;top:28px;opacity:1;transform:scale(1)';}
+
+const DUR=[6400,7750,6000,5200,13000].map(x=>x*0.55);
+const TITLES=['語音記工','多人補登','半月自動結算','薪資明細傳 LINE','客製樣式'];
+async function scene(s,id){$('hn').textContent=s+1;$('ht').textContent=TITLES[s];document.querySelectorAll('#nav [data-s]').forEach((b,i)=>b.classList.toggle('on',i===s));
+  const pg=$('prog');pg.style.setProperty('--dur',DUR[s]+'ms');pg.classList.remove('go');void pg.offsetWidth;pg.classList.add('go');
+  layout(s);if(s!==4)reset();
+  if(s===0){V={scr:'voice',say:'',mic:false,card:false};drawPhone();cur(700,470);cap('收工時對手機說一句話，就記好了。');await wait(400,id);
+    cursorTo($('mic'),.5,.5);await wait(700,id);click();V.mic=true;drawPhone();
+    bc('<div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>「阿明、阿華今天在沙鹿工地一工，阿明加班兩小時」','left:430px;top:110px;width:260px;opacity:1');
+    for(let i=2;i<=SAY.length;i+=2){V.say=SAY.slice(0,i);drawPhone();await wait(110,id);}V.say=SAY;V.mic=false;V.card=true;drawPhone();
+    bc('自動拆成兩筆：<br>人名、工地、工數都對好','left:430px;top:150px;width:230px;opacity:1');cap('人名、工地、加班自動判斷，確認後存檔。');await wait(1800,id);
+    cursorTo($('psave'),.5);await wait(700,id);click();V.press=true;drawPhone();await wait(200,id);V.press=false;V.toast='✓ 已存檔，兩支手機同步';drawPhone();await wait(1400,id);}
+  if(s===1){V={scr:'back',date:'2026/12/12（六）',site:false,ck:[0,0,0],hr:[8,8,8],f:''};drawPhone();cur(700,470);cap('忘了記？選日期，一次勾好幾個人。');await wait(400,id);
+    cursorTo($('pd'),.5);await wait(600,id);click();V.f='d';V.date='2026/12/11（五）';drawPhone();await wait(500,id);V.f='';
+    cursorTo($('psite'),.5);await wait(600,id);click();V.site=true;drawPhone();await wait(300,id);
+    for(let i=0;i<3;i++){cursorTo($('ck'+i),.5,.5);await wait(450,id);click();V.ck[i]=1;drawPhone();}
+    cap('有人只做半天？個別調工時，自動換算工數。');cursorTo($('hr2'),.5);await wait(600,id);click();V.f='h2';drawPhone();await wait(300,id);V.hr[2]=6;drawPhone();
+    bc('小傑 6 小時<br>＝ 0.75 工','left:470px;top:250px;width:150px;opacity:1');await wait(1200,id);V.f='';
+    cursorTo($('psave'),.5);await wait(600,id);click();V.press=true;drawPhone();await wait(200,id);V.press=false;V.toast='✓ 已存 3 筆，記下一天';drawPhone();await wait(1100,id);}
+  if(s===2){V={scr:'pay',borrow:'',f:'',mk:'g',lock:false};drawPhone();cur(700,470);cap('每半個月自動結算：出工數 × 日薪。');
+    bc('11.25 工 × 2,800<br>＝ 31,500 元','left:450px;top:150px;width:170px;opacity:1');await wait(1700,id);
+    cap('借款這次要扣多少，發薪時再決定。');cursorTo($('pbor'),.5);await wait(600,id);click();V.f='b';V.mk='';drawPhone();
+    for(const t of ['5','5,0','5,00','5,000']){V.borrow=t;drawPhone();await wait(150,id);}V.f='';V.mk='n';drawPhone();
+    bc('31,500 − 5,000<br>＝ 實發 26,500','left:450px;top:240px;width:170px;opacity:1');await wait(1300,id);
+    cursorTo($('plock'),.5);await wait(600,id);click();V.press=true;drawPhone();await wait(200,id);V.press=false;V.lock=true;V.mk='';drawPhone();cap('鎖定後這期就不會被改到。');await wait(1000,id);}
+  if(s===3){V={scr:'detail'};drawPhone();cur(700,470);cap('每個人的明細照日期、工地、工時列好。');await wait(1900,id);
+    cursorTo($('pline'),.5);await wait(700,id);click();V.press=true;drawPhone();await wait(200,id);V.press=false;drawPhone();
+    $('chat').style.cssText='left:420px;top:40px;opacity:1';
+    $('chb').innerHTML=`<div class="bub">阿明 12/1–12/15 薪資
+12/01 沙鹿工地 1 工 2,800
+12/02 沙鹿工地 1 工 2,800
+12/03 大雅透天 0.75 工 2,100
+⋯
+12/12 沙鹿工地 1.25 工 3,500
+應發 31,500
+扣借款 5,000
+實發 26,500</div><div class="tm">已讀　18:02</div>`;
+    cap('一鍵傳到 LINE，員工自己對得到帳。');await wait(2400,id);}
+  if(s===4){V={scr:'pay',borrow:'5,000',f:'',mk:'',lock:true,detail:1};drawPhone();$('sw').classList.add('on');
+    const pick=async(o,t,f)=>{const el=document.querySelector(`#sw [data-o=${o}]`);cursorTo(el,.8);await wait(700,id);click();document.querySelectorAll('#sw .sw').forEach(x=>x.classList.toggle('on',x===el));if(t)cap(t);f();drawPhone();$('sumw').style.setProperty('--acc',ST.acc);await wait(1700,id);};
+    await pick('c1','主色可換成公司代表色。',()=>ST.acc='#1f4e79');
+    await pick('c2','',()=>ST.acc='#2f6b52');
+    await pick('r','計薪規則照你們的算法，例如加班 1.34 倍。',()=>{ST.ot=true;V.mk='r';});
+    await pick('l','加上公司標誌。',()=>{ST.logo=true;V.mk='';});
+    await pick('t','年度總表：每人應發、扣借款、實發一次看。',()=>{ST.sum=true;$('sumw').style.cssText='left:488px;top:110px;opacity:1';});
+    await wait(1000,id);}
+}
+async function play(from=0){const id=++run;try{for(let s=from;;s=(s+1)%5){await scene(s,id);}}catch(e){if(e!==0)console.error(e);}}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){paused=false;$('pp').textContent='❚❚';$('prog').style.animationPlayState='running';play(+b.dataset.s);}});
+$('pp').onclick=e=>{e.stopPropagation();paused=!paused;$('pp').textContent=paused?'▶':'❚❚';$('prog').style.animationPlayState=paused?'paused':'running';};
+function fit(){const c=$('canvas'),k=c.clientWidth/760;$('scale').style.transform=`scale(${k})`;c.style.height=520*k+'px';}
+addEventListener('resize',fit);fit();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!run)play(0);}));io.observe($('stage'));
+})();
+</script>
+</body>
+</html>
