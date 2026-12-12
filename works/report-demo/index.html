@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>報表自動彙整｜作品示範｜煦序工作室</title>
+<meta name="description" content="報表自動彙整示範：銀行、POS、Excel 匯出檔一次匯入，自動合併整理，產出含上月比較、異常提醒與簽核欄的一頁月報。">
+<link rel="icon" href="../../img/cat/check-cat.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--kraft:#efe3c8;--ink:#2a2219;--paper:#fffdf8;--gold:#d9a441;--mint:#a9dccf;--line:#e3d8c0;--muted:#6b6052}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kraft);color:var(--ink);font:15px/1.7 "Noto Sans TC","PingFang TC",sans-serif}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.05em}
+a{color:inherit}
+.w{max-width:1080px;margin:0 auto;padding:0 22px}
+.top{padding:18px 0 4px;font-size:13px}.top a{text-decoration:none;opacity:.7}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:10px 0 18px}
+.intro h1{font-size:32px;margin:0}.intro .tag{font-size:12px;background:var(--mint);padding:1px 8px}
+.intro ul{margin:6px 0 0;padding-left:1.2em}.intro li{margin:1px 0}
+.btn{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:7px 20px;border:2px solid var(--ink)}
+
+.hud{position:relative;min-height:60px;background:var(--paper);border-bottom:2px solid var(--ink);display:flex;align-items:center;gap:12px;padding:0 16px;box-sizing:border-box;z-index:10}
+.hud .no{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:20px Huninn,sans-serif;flex-shrink:0;transition:.3s}
+.hud .ht{flex:1;min-width:0;line-height:1.35}.hud .ht b{font:18px Huninn,sans-serif;display:block}.hud .ht span{font-size:13.5px;color:var(--muted);display:block;transition:opacity .25s}
+.nav{display:flex;gap:7px;align-items:center;pointer-events:auto!important}.nav *{pointer-events:auto!important}
+.nav button{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;padding:0;cursor:pointer}.nav button.on{background:var(--ink);transform:scale(1.25)}
+.nav .pp{width:auto;height:auto;border-radius:4px;font-size:10px;padding:2px 6px;margin-left:6px;letter-spacing:-1px}
+.prog{position:absolute;left:0;bottom:-2px;z-index:2;height:3px;background:var(--gold);width:0}.prog.go{animation:fill var(--dur,6s) linear forwards}
+@keyframes fill{to{width:100%}}
+.canvas{position:relative;overflow:hidden;height:520px}
+.stage{max-width:900px;margin:0 auto;background:#d9cba9;border:2px solid var(--ink);position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.stage *{pointer-events:none}
+.win{position:absolute;background:#fff;border:1.5px solid #2a2219;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:all .45s cubic-bezier(.3,.8,.3,1);overflow:hidden}
+.win .tb{height:26px;background:#f3ecdd;border-bottom:1px solid #d6c9aa;display:flex;align-items:center;gap:5px;padding:0 10px;font-size:11px;color:var(--muted)}
+.win .tb i{width:8px;height:8px;border-radius:50%;background:#d6c9aa;display:inline-block}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
+/* 匯入視窗 */
+#app{left:28px;top:30px;width:460px;height:440px}
+.ap{padding:14px 16px;font-size:12.5px}
+.ap h4{font-family:Huninn,sans-serif;font-weight:400;font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.sel{font-size:11px;border:1.5px solid #cdbf9f;border-radius:5px;padding:1px 8px;font-family:"Noto Sans TC",sans-serif}
+.drop{border:2px dashed #cdbf9f;border-radius:10px;height:190px;display:grid;place-items:center;text-align:center;color:var(--muted);transition:.3s;font-size:12px}
+.drop b{display:block;font:15px Huninn,sans-serif;color:var(--ink)}
+.drop.over{border-color:var(--gold);background:#fff8e6}
+.tags{display:flex;gap:6px;flex-wrap:wrap;min-height:26px;margin:10px 0 0}
+.tg{font-size:11px;border:1.5px solid var(--ink);border-radius:20px;padding:1px 9px;background:#f3ecdd;animation:pop .4s}
+.tg em{font-style:normal;color:var(--muted);margin-left:4px}
+.hint{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.6}
+/* 整理表格 */
+.tbl{font-size:11.5px;margin-top:8px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.tr{display:grid;grid-template-columns:118px 1fr 70px 70px 0px;align-items:center;border-bottom:1px solid var(--line);padding:0 8px;max-height:30px;height:30px;transition:all .45s;overflow:hidden;white-space:nowrap}
+.tbl.src .tr{grid-template-columns:118px 1fr 70px 70px 62px}
+.tr.th{background:#f3ecdd;color:var(--muted);font-size:10.5px;height:24px}
+.tr .r{text-align:right;font-variant-numeric:tabular-nums;padding-right:6px}
+.tr .s{overflow:hidden;opacity:0;transition:opacity .4s .2s}.tbl.src .tr .s{opacity:1}
+.tr .s span{font-size:10px;border-radius:10px;padding:0 6px;background:#e7f1ec}
+.tr.info{color:#9a8d76;font-size:10.5px}
+.tr.skip{background:#fde4e0;text-decoration:line-through;color:#b0473b}
+.tr.gone{max-height:0;height:0;opacity:0;border-width:0}
+.dt{transition:background .3s;border-radius:3px;padding:0 3px;margin-left:-3px}.dt.hl{background:#fff0c2}
+.tbl .more{font-size:10.5px;color:var(--muted);padding:4px 8px}
+.toast{position:absolute;left:50%;bottom:22px;transform:translate(-50%,10px);background:#2f6b52;color:#fff;font-size:12px;padding:6px 14px;border-radius:20px;opacity:0;transition:.4s;white-space:nowrap}.toast.on{opacity:1;transform:translate(-50%,0)}
+/* 檔案 */
+.file{position:absolute;width:118px;background:var(--paper);border:1.5px solid var(--ink);border-radius:7px;padding:8px 8px 6px;font-size:11px;text-align:center;transition:all .42s cubic-bezier(.4,.1,.3,1);z-index:5;box-shadow:2px 3px 0 rgba(42,34,25,.25)}
+.file svg{width:30px;display:block;margin:0 auto 3px}
+.file .bd{display:inline-block;font-size:9px;color:#fff;border-radius:3px;padding:0 4px;margin-bottom:2px}
+.file.drag{transform:rotate(-4deg) scale(1.05);box-shadow:5px 8px 12px rgba(0,0,0,.25)}
+.file.in{opacity:0;transform:scale(.5)}
+/* 月報 */
+#rep{left:430px;top:22px;width:300px;height:424px;transform-origin:top left}
+.wtb{justify-content:space-between}.pbtn{font-size:10px;border:1.2px solid var(--ink);border-radius:4px;padding:0 6px;color:var(--ink);background:#fff;transition:.2s}.pbtn.press{background:var(--ink);color:#fff}
+.rp{padding:14px 16px;font-size:7.6px;line-height:1.5;color:#1d1a16;--acc:#1d1a16}
+.rh{border-bottom:1.5px solid var(--acc);padding-bottom:5px;display:flex;justify-content:space-between;align-items:flex-end}
+.rh .o{font-size:8px;color:#555;display:flex;align-items:center;gap:4px}.rh .t{font-size:13px;font-weight:700;color:var(--acc);letter-spacing:.08em}
+.logo{width:14px;height:14px;border-radius:50%;background:var(--acc);display:inline-block;animation:pop .5s}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.sum div{border:1px solid #ccc;border-top:2.5px solid var(--acc);padding:3px 5px}.sum b{display:block;font-size:11px;font-variant-numeric:tabular-nums}
+.sec{font-weight:700;margin:6px 0 2px;color:var(--acc)}
+.ct{width:100%;border-collapse:collapse}.ct th{background:var(--acc);color:#fff;font-weight:500;padding:2px 3px;text-align:left}.ct th.r,.ct td.r{text-align:right}
+.ct td{border-bottom:1px solid #ddd;padding:2.5px 3px;font-variant-numeric:tabular-nums}
+.ct .bar{display:inline-block;height:5px;background:var(--acc);opacity:.35;vertical-align:middle;transition:width .6s}
+.up{color:#b0473b}.dn{color:#2f6b52}
+.ct tr.warn td{background:#fff0c2}
+.rnote{margin-top:6px;padding:3px 5px;border-left:2px solid var(--acc);background:#f7f3ea}
+.sig{display:grid;gap:6px;margin-top:10px}.sig div{border:1px solid #aaa;height:34px;position:relative}.sig span{position:absolute;left:3px;top:1px;font-size:7px;color:#555}
+.sig span.edit{outline:1.5px solid var(--gold);background:#fff8e6}
+.mark{outline:2px solid var(--gold);outline-offset:2px;transition:outline-color .3s}
+.caret::after{content:"";display:inline-block;width:1px;height:8px;background:var(--ink);vertical-align:-1px;margin-left:1px;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.swatch{position:absolute;left:30px;top:40px;display:grid;gap:8px;opacity:0;transition:.4s}.swatch.on{opacity:1}
+.swatch .sw{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:5px 10px;transition:.2s}.swatch .sw.on{box-shadow:3px 3px 0 var(--ink);transform:translateX(4px)}
+.swatch i{width:16px;height:16px;border-radius:4px;display:inline-block}
+/* 列印 */
+.pdf{position:absolute;right:46px;bottom:40px;width:130px;text-align:center;opacity:0;transform:scale(.8);transition:.4s}
+.pdf.on{opacity:1;transform:none}.pdf svg{width:70px}.pdf p{margin:4px 0 0;font-size:13px;font-family:Huninn,sans-serif;line-height:1.4}
+.cursor{position:absolute;left:300px;top:300px;width:22px;transition:left .42s cubic-bezier(.4,.1,.3,1),top .42s cubic-bezier(.4,.1,.3,1);z-index:9;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.3))}
+.cursor.click{animation:clk .3s}@keyframes clk{50%{transform:scale(.8)}}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.cta{margin:40px 0 60px;padding:20px 24px;background:var(--paper);border:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.cta h2{margin:0;font-size:22px}.cta ul{margin:4px 0 0;padding-left:1.2em;font-size:14px}
+@media(max-width:600px){.hud{flex-wrap:wrap;padding:8px 12px;gap:8px}.hud .ht{flex-basis:calc(100% - 50px)}.nav{width:100%;justify-content:center}.hud .ht b{font-size:16px}.hud .ht span{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="w">
+  <p class="top"><a href="../../index.html#works">← 煦序工作室｜作品</a></p>
+  <div class="intro">
+    <div><span class="tag">報表彙整・示範作品</span><h1>報表自動彙整</h1>
+      <ul><li>銀行、POS、Excel 一起匯入</li><li>自動略過合計、統一日期</li><li>上月比較、異常提醒</li><li>一頁 A4，含簽核欄</li></ul></div>
+    <a class="btn" href="../../index.html#service">洽詢客製</a>
+  </div>
+
+  <div class="stage" id="stage" aria-label="報表自動彙整操作示範動畫">
+    <div class="hud"><span class="no" id="hn">1</span><div class="ht"><b id="ht"></b><span id="cap"></span></div>
+      <div class="nav" id="nav"><button data-s="0" title="匯入檔案"></button><button data-s="1" title="自動整理"></button><button data-s="2" title="月報自動產生"></button><button data-s="3" title="簽核與列印"></button><button data-s="4" title="客製樣式"></button><button class="pp" id="pp" title="暫停">❚❚</button></div>
+      <i class="prog" id="prog"></i></div>
+    <div class="canvas" id="canvas"><div id="scale" style="position:absolute;left:0;top:0;width:760px;height:520px;transform-origin:top left">
+    <div id="scn" style="position:absolute;left:0;top:0;width:760px;height:520px">
+      <div class="win" id="app"><div class="tb"><i></i><i></i><i></i>&nbsp;報表自動彙整</div><div class="ap" id="apb"></div><div class="toast" id="toast">✓ 已記住這個格式，下次匯入自動套用</div></div>
+      <div class="win" id="rep"><div class="tb wtb"><span><i></i> <i></i> <i></i>&nbsp;月報預覽</span><span class="pbtn" id="pbtn">列印／PDF</span></div><div class="rp" id="rpb"></div></div>
+      <div class="file" id="f1"><span class="bd" style="background:#2f6b52">CSV</span><svg viewBox="0 0 30 36"><path d="M3 1h17l8 8v24a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#fff" stroke="#2a2219" stroke-width="2"/><path d="M6 15h16M6 20h16M6 25h11" stroke="#cdbf9f" stroke-width="2"/></svg>銀行對帳單</div>
+      <div class="file" id="f2"><span class="bd" style="background:#1f4e79">CSV</span><svg viewBox="0 0 30 36"><path d="M3 1h17l8 8v24a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#fff" stroke="#2a2219" stroke-width="2"/><path d="M6 15h16M6 20h16M6 25h11" stroke="#cdbf9f" stroke-width="2"/></svg>門市A POS 匯出</div>
+      <div class="file" id="f3"><span class="bd" style="background:#1d6f42">XLSX</span><svg viewBox="0 0 30 36"><path d="M3 1h17l8 8v24a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#fff" stroke="#2a2219" stroke-width="2"/><path d="M6 15h16M6 20h16M6 25h11" stroke="#cdbf9f" stroke-width="2"/></svg>門市B 營收表</div>
+      <div class="pdf" id="pdf"><svg viewBox="0 0 60 72"><path d="M6 2h34l14 14v52a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#2a2219" stroke-width="3"/><path d="M40 2v14h14" fill="none" stroke="#2a2219" stroke-width="3"/><rect x="10" y="40" width="40" height="16" rx="2" fill="#d8402c"/><text x="30" y="52" text-anchor="middle" font-size="11" fill="#fff" font-family="sans-serif" font-weight="700">PDF</text></svg><p>一頁 A4<br>已存成 PDF</p></div>
+      <div class="swatch" id="sw"><div class="sw" data-o="c1"><i style="background:#1f4e79"></i>專業藍</div><div class="sw" data-o="c2"><i style="background:#2f6b52"></i>沉穩綠</div><div class="sw" data-o="t"><i style="background:repeating-linear-gradient(0deg,#fff 0 3px,#1d1a16 3px 4px)"></i>社區財務版型</div><div class="sw" data-o="l"><i style="background:#d9a441;border-radius:50%"></i>公司標誌</div><div class="sw" data-o="s"><i style="border:2px solid #1d1a16;border-radius:2px"></i>增加簽核欄</div></div>
+      <svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9-7.5 2L9 21z" fill="#fff" stroke="#2a2219" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    </div>
+    </div>
+    </div>
+  </div>
+  <p class="note">畫面為操作示範，資料皆為範例。實際功能可依行業與報表格式客製。</p>
+
+  <div class="cta"><div><h2>想要自己的版本？</h2><ul><li>照現有月報格式設計</li><li>對應你的匯出檔欄位</li><li>簽核流程與職稱客製</li></ul></div><a class="btn" href="../../index.html#service">洽詢客製</a></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const money=n=>Math.round(n).toLocaleString('en-US');
+let run=0,paused=false;
+const SP=0.55;const wait=async(ms,id)=>{ms*=SP;let t=0;let last=performance.now();while(t<ms){await sleep(25);if(id!==run)throw 0;const now=performance.now();if(!paused)t+=now-last;last=now;}};
+const cap=t=>$('cap').textContent=t;
+const click=()=>{const c=$('cur');c.classList.remove('click');void c.offsetWidth;c.classList.add('click');};
+const cur=(x,y)=>{$('cur').style.left=x+'px';$('cur').style.top=y+'px';};
+function cursorTo(el,dx=0.7,dy=0.6){const st=$('scn').getBoundingClientRect(),r=el.getBoundingClientRect(),k=st.width/760;
+  cur(((r.left-st.left)+r.width*dx)/k,((r.top-st.top)+r.height*dy)/k);}
+
+/* ---- 匯入畫面 ---- */
+const SRC=[['銀行對帳單','CSV'],['門市A POS 匯出','CSV'],['門市B 營收表','XLSX・2 個分頁']];
+function drawDrop(n){$('apb').innerHTML=`<h4>匯入明細 <span class="sel">範本：門市營收 ▾</span></h4>
+  <div class="drop" id="drop"><div><b>把檔案拖到這裡</b>CSV、Excel 都可以，一次可多個</div></div>
+  <div class="tags" id="tags">${SRC.slice(0,n).map(s=>`<span class="tg">${s[0]}<em>${s[1]}</em></span>`).join('')}</div>
+  <div class="hint">資料只在自己的電腦處理，不會上傳。</div>`;}
+/* ---- 整理表格 ---- */
+const ROWS=[
+ {k:'info',t:'帳號 012-345-678901　查詢期間 115/11/01–115/11/30'},
+ {d:'115/11/05',d2:'2026/11/05',n:'店面租金',o:60000,s:'銀行'},
+ {d:'115/11/12',d2:'2026/11/12',n:'台電電費',o:23450,s:'銀行'},
+ {d:'115/11/15',d2:'2026/11/15',n:'咖啡豆進貨',o:86300,s:'銀行'},
+ {k:'tot',t:'合計',o:169750},
+ {d:'2026-11-01 21:30',d2:'2026/11/01',n:'當日營收',i:7250,s:'門市A'},
+ {d:'2026-11-02 21:28',d2:'2026/11/02',n:'當日營收',i:6980,s:'門市A'},
+ {d:'1151101',d2:'2026/11/01',n:'當日營收',i:5640,s:'門市B'},
+ {d:'1151102',d2:'2026/11/02',n:'當日營收',i:6120,s:'門市B'},
+];
+function drawTbl(){$('apb').innerHTML=`<h4>整理結果 <span class="sel">範本：門市營收 ▾</span></h4>
+  <div class="tags">${SRC.map(s=>`<span class="tg" style="animation:none">${s[0]}<em>${s[1]}</em></span>`).join('')}</div>
+  <div class="tbl" id="tbl"><div class="tr th"><span>日期</span><span>摘要</span><span class="r">收入</span><span class="r">支出</span><span class="s">資料來源</span></div>
+  ${ROWS.map(r=>r.k==='info'?`<div class="tr info" data-k="skip"><span style="grid-column:1/-1">${r.t}</span></div>`:
+    r.k==='tot'?`<div class="tr" data-k="skip"><span></span><span>${r.t}</span><span></span><span class="r">${money(r.o)}</span><span></span></div>`:
+    `<div class="tr"><span><span class="dt" data-d="${r.d2}">${r.d}</span></span><span>${r.n}</span><span class="r">${r.i?money(r.i):''}</span><span class="r">${r.o?money(r.o):''}</span><span class="s"><span>${r.s}</span></span></div>`).join('')}
+  <div class="more">…其餘 88 筆</div></div>`;}
+
+/* ---- 月報 ---- */
+const TPL={
+ store:{org:'範例咖啡',title:'11 月營收月報',sum:[['本月收入',386400],['本月支出',241750],['結餘',144650]],
+   cats:[['門市A營收',212600,196800],['門市B營收',173800,181200],['進貨成本',-158300,-152100],['店面租金',-60000,-60000],['水電費',-23450,-17900]],warn:4,
+   note:'水電費較上月增加 31%，請確認是否有異常。',sig:['製表','覆核','主管']},
+ comm:{org:'範例社區管理委員會',title:'11 月財務報告',sum:[['本月收入',268500],['本月支出',203900],['結餘',64600]],
+   cats:[['管理費',248000,246500],['停車費',20500,20500],['清潔外包',-86000,-86000],['電梯保養',-38500,-12000],['公共電費',-79400,-74800]],warn:3,
+   note:'電梯保養較上月增加，為年度定期大保養。',sig:['製表','財務委員','主任委員']}
+};
+let ST;const reset=()=>ST={tpl:'store',acc:'#1d1a16',logo:false,boss:'主管',extra:false,edit:''};reset();
+function drawRep(o={}){const T=TPL[ST.tpl],k=o.k==null?1:o.k,b=$('rpb');b.style.setProperty('--acc',ST.acc);
+  const sig=T.sig.slice();if(ST.tpl==='store')sig[2]=ST.boss;if(ST.extra)sig.push(ST.tpl==='store'?'會計':'監察委員');
+  const mx=Math.max(...T.cats.map(c=>Math.abs(c[1])));
+  b.innerHTML=`<div class="rh"><div><div class="o">${ST.logo?'<i class="logo"></i>':''}${T.org}</div><div class="t">${T.title}</div></div><div style="text-align:right">期間 2026/11/01–11/30<br>製表日 2026/12/01</div></div>
+  <div class="sum ${o.mark==='sum'?'mark':''}">${T.sum.map(s=>`<div>${s[0]}<b>${o.sumOff?'':money(s[1]*k)}</b></div>`).join('')}</div>
+  <div class="sec">類別統計與上月比較</div>
+  <table class="ct ${o.mark==='cat'?'mark':''}"><tr><th>類別</th><th class="r">本月</th><th class="r">上月</th><th class="r">增減</th><th style="width:60px"></th></tr>
+  ${o.catOff?'':T.cats.map((c,i)=>{const p=(Math.abs(c[1])-Math.abs(c[2]))/Math.abs(c[2])*100,pc=Math.round(p);const w=i===T.warn&&o.warn;
+    return `<tr class="${w?'warn':''}"><td>${w?'⚠ ':''}${c[0]}</td><td class="r">${money(c[1])}</td><td class="r">${money(c[2])}</td><td class="r ${pc>0?'up':pc<0?'dn':''}">${pc>0?'+':''}${pc}%</td><td><i class="bar" style="width:${Math.abs(c[1])/mx*56}px"></i></td></tr>`;}).join('')}</table>
+  <div class="sec">說明</div><div class="rnote ${o.mark==='note'?'mark':''}">${o.warn?T.note:'本月收支正常。'}</div>
+  <div class="sec">簽核</div><div class="sig ${o.mark==='sig'?'mark':''}" style="grid-template-columns:repeat(${sig.length},1fr)">${sig.map((s,i)=>`<div><span class="${ST.edit&&i===2?'edit'+(ST.edit==='typing'?' caret':''):''}">${s}</span></div>`).join('')}</div>`;}
+
+/* ---- 版面 ---- */
+const FILEPOS=[[560,70],[560,190],[560,310]];
+function layout(s){const a=$('app'),r=$('rep');$('pdf').classList.remove('on');$('sw').classList.remove('on');$('toast').classList.remove('on');$('pbtn').classList.remove('press');
+  ['f1','f2','f3'].forEach((f,i)=>{const e=$(f);e.className='file';e.style.left=FILEPOS[i][0]+'px';e.style.top=FILEPOS[i][1]+'px';e.style.opacity=s===0?1:0;});
+  if(s===0){a.style.cssText='left:28px;top:30px;width:460px;height:440px;opacity:1';r.style.cssText='left:800px;top:40px;width:300px;height:424px;opacity:0;transform:scale(.8)';}
+  else if(s===1){a.style.cssText='left:28px;top:30px;width:704px;height:440px;opacity:1';r.style.cssText='left:800px;top:40px;width:300px;height:424px;opacity:0;transform:scale(.8)';}
+  else if(s===2){a.style.cssText='left:-200px;top:60px;width:460px;height:440px;opacity:0';r.style.cssText='left:208px;top:14px;width:300px;height:424px;opacity:1;transform:scale(1.15)';}
+  else if(s===3){a.style.cssText='left:-300px;top:60px;width:460px;height:440px;opacity:0';r.style.cssText='left:208px;top:14px;width:300px;height:424px;opacity:1;transform:scale(1.15)';}
+  else{a.style.cssText='left:-300px;top:60px;width:460px;height:440px;opacity:0';r.style.cssText='left:330px;top:14px;width:300px;height:424px;opacity:1;transform:scale(1.15)';}}
+
+const DUR=[6600,8600,7400,7800,13000].map(x=>x*0.55);
+const TITLES=['匯入檔案','自動整理','月報自動產生','簽核與列印','客製樣式'];
+async function scene(s,id){$('hn').textContent=s+1;$('ht').textContent=TITLES[s];document.querySelectorAll('#nav [data-s]').forEach((b,i)=>b.classList.toggle('on',i===s));
+  const pg=$('prog');pg.style.setProperty('--dur',DUR[s]+'ms');pg.classList.remove('go');void pg.offsetWidth;pg.classList.add('go');
+  layout(s);if(s!==4)reset();
+  if(s===0){drawDrop(0);drawRep();cur(700,470);cap('銀行、POS、Excel 匯出檔直接拖進來。');await wait(400,id);
+    cur(620,110);await wait(800,id);click();$('f1').classList.add('drag');await wait(300,id);
+    $('f1').style.left='190px';$('f1').style.top='130px';cur(250,170);$('drop').classList.add('over');await wait(800,id);
+    $('f1').classList.add('in');$('drop').classList.remove('over');drawDrop(1);await wait(700,id);
+    cap('一次拖多個也可以，Excel 每個分頁各算一份。');cur(620,230);await wait(800,id);click();$('f2').classList.add('drag');$('f3').classList.add('drag');await wait(300,id);
+    $('f2').style.left='170px';$('f2').style.top='120px';$('f3').style.left='200px';$('f3').style.top='145px';cur(250,175);$('drop').classList.add('over');await wait(800,id);
+    $('f2').classList.add('in');$('f3').classList.add('in');$('drop').classList.remove('over');drawDrop(3);await wait(1700,id);}
+  if(s===1){drawTbl();cur(720,480);cap('多個檔案自動合併成一張明細。');await wait(1600,id);
+    cap('銀行檔上方的帳號資訊、合計列，自動略過。');const sk=[...document.querySelectorAll('#tbl [data-k=skip]')];sk.forEach(e=>e.classList.add('skip'));await wait(1300,id);sk.forEach(e=>e.classList.add('gone'));await wait(700,id);
+    cap('民國日期、日期帶時間，全部統一格式。');const ds=[...document.querySelectorAll('#tbl .dt')];ds.forEach(e=>e.classList.add('hl'));await wait(700,id);ds.forEach(e=>e.textContent=e.dataset.d);await wait(1000,id);ds.forEach(e=>e.classList.remove('hl'));
+    cap('自動加上「資料來源」欄，月報依來源分組。');$('tbl').classList.add('src');await wait(1500,id);
+    cap('欄位設定會記住，下個月匯入不用再設。');$('toast').classList.add('on');await wait(1800,id);}
+  if(s===2){cur(700,480);cap('摘要數字自動算好。');drawRep({k:0,catOff:1});
+    for(let i=1;i<=10;i++){drawRep({k:i/10,catOff:1,mark:'sum'});await wait(70,id);}await wait(1300,id);
+    cap('每個類別和上月比較，增減一目了然。');drawRep({mark:'cat'});await wait(2500,id);
+    cap('變動大的項目自動標出，並寫進說明。');drawRep({warn:1,mark:'note'});await wait(2900,id);}
+  if(s===3){drawRep({warn:1,mark:'sig'});cap('簽核欄排好，印出來就能送簽。');cur(700,480);await wait(1500,id);
+    const sp=()=>document.querySelectorAll('#rpb .sig span')[2];
+    cap('職稱可直接修改，例如「主管」改成「店長」。');cursorTo(sp(),.6,.8);await wait(800,id);click();ST.edit='typing';ST.boss='';drawRep({warn:1});await wait(300,id);
+    for(const t of ['店','店長']){ST.boss=t;drawRep({warn:1});await wait(200,id);}ST.edit='';drawRep({warn:1});await wait(700,id);
+    cap('按「列印／PDF」，排好一頁 A4。');cursorTo($('pbtn'),.5,.6);await wait(800,id);click();$('pbtn').classList.add('press');await wait(400,id);
+    $('rep').style.cssText='left:600px;top:360px;width:300px;height:424px;opacity:0;transform:scale(.2)';await wait(600,id);$('pdf').classList.add('on');await wait(2300,id);}
+  if(s===4){ST.boss='店長';drawRep({warn:1});$('sw').classList.add('on');
+    const pick=async(o,t,f)=>{const el=document.querySelector(`#sw [data-o=${o}]`);cursorTo(el,.8);await wait(700,id);click();document.querySelectorAll('#sw .sw').forEach(x=>x.classList.toggle('on',x===el));if(t)cap(t);f();drawRep({warn:1});await wait(1700,id);};
+    await pick('c1','主色可換成公司代表色。',()=>ST.acc='#1f4e79');
+    await pick('c2','',()=>ST.acc='#2f6b52');
+    await pick('t','換成社區財務版型，類別與標題跟著換。',()=>ST.tpl='comm');
+    await pick('l','加上公司或社區標誌。',()=>ST.logo=true);
+    await pick('s','簽核欄可增加，符合內部流程。',()=>ST.extra=true);
+    await wait(1000,id);}
+}
+async function play(from=0){const id=++run;try{for(let s=from;;s=(s+1)%5){await scene(s,id);}}catch(e){if(e!==0)console.error(e);}}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){paused=false;$('pp').textContent='❚❚';$('prog').style.animationPlayState='running';play(+b.dataset.s);}});
+$('pp').onclick=e=>{e.stopPropagation();paused=!paused;$('pp').textContent=paused?'▶':'❚❚';$('prog').style.animationPlayState=paused?'paused':'running';};
+function fit(){const c=$('canvas'),k=c.clientWidth/760;$('scale').style.transform=`scale(${k})`;c.style.height=520*k+'px';}
+addEventListener('resize',fit);fit();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!run)play(0);}));io.observe($('stage'));
+})();
+</script>
+</body>
+</html>
