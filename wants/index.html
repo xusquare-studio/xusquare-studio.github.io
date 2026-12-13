@@ -108,11 +108,10 @@ footer a{color:var(--paper)}
 <div class="toast" id="toast"></div>
 
 <script>
-// TODO（上線前）：煦恩用工作室帳號建好 Google 表單後，把下面網址換成表單的「預先填入連結」。
-// 欄位清單見主專案 專案筆記/煦序工作室/需求測試表單欄位.md。
-// ITEM_ENTRY 是表單「想要哪一項」題目的 entry 編號（例如 entry.123456789），有填就會自動勾好卡片名稱。
-const FORM_URL = 'https://forms.gle/TODO-xusquare-wants';
-const ITEM_ENTRY = '';
+// Google 表單「煦序工作室｜我想要登記」（工作室帳號，2026-12-13 建）。欄位見主專案 專案筆記/煦序工作室/需求測試表單欄位.md。
+// ITEM_ENTRY 是「想要哪一項」題目的編號，按哪張卡就自動勾好那一項（選項文字要和卡片名稱一樣）。
+const FORM_URL = 'https://docs.google.com/forms/d/1mS6BrX4J-_Hr8OyR5l5Rgc7UVSiPWL_IMofTMBLajg0/viewform';
+const ITEM_ENTRY = 'entry.1106643443';
 
 const cards = [
  {id:'binding', kind:'網頁工具', price:'免費', free:true, t:'影印成冊工具', s:'成果報告、計畫書要送印', d:['拖進 PDF，調整順序','章節自動落在右頁','產生書背字稿','檔案不上傳']},
@@ -136,7 +135,7 @@ board.innerHTML = cards.map(c => `
 
 function link(c){
   if(!ITEM_ENTRY) return FORM_URL;
-  const u = new URL(FORM_URL); u.searchParams.set(ITEM_ENTRY, c.n||c.t); return u.toString();
+  const u = new URL(FORM_URL); u.searchParams.set('usp','pp_url'); u.searchParams.set(ITEM_ENTRY, c.n||c.t.replace(/<[^>]+>/g,'')); return u.toString();
 }
 
 let tt;
